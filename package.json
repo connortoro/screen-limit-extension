@@ -1,0 +1,10 @@
+{
+  "name": "screen-limit-extension",
+  "version": "1.0.0",
+  "description": "Firefox extension to limit daily screen time per site and site group, with on-page visual timers and automatic Firefox Sync.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "package": "mkdir -p dist && zip -r dist/screen-limit-extension.zip manifest.json icons src"
+  }
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screen Limit — Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="top-bar">
+      <div class="brand">
+        <img src="../../icons/icon.svg" alt="" class="brand-icon">
+        <div>
+          <h1>Screen Limit Settings</h1>
+          <p class="subtitle">Manage daily limits, site groups, on-page timer style, and Firefox Sync.</p>
+        </div>
+      </div>
+      <div class="master-box">
+        <div class="master-text">
+          <span class="master-label" id="master-status-label">Active</span>
+          <span class="master-hint">Pause anytime</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="master-enabled" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Timer Appearance & Placement -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>On-Site Visual Timer</h2>
+          <p class="muted">Choose how remaining time appears on limited sites. You can also drag the wheel or pill anywhere on the page.</p>
+        </div>
+      </div>
+
+      <div class="appearance-grid">
+        <div class="controls-col">
+          <div class="field">
+            <label class="field-label">Timer Style</label>
+            <div class="style-grid" id="style-options">
+              <button type="button" class="style-card" data-style="wheel">
+                <span class="style-title">Radial Wheel</span>
+                <span class="style-desc">Circular ring with countdown</span>
+              </button>
+              <button type="button" class="style-card" data-style="pill">
+                <span class="style-title">Compact Pill</span>
+                <span class="style-desc">Mini ring + clock + site</span>
+              </button>
+              <button type="button" class="style-card" data-style="bar">
+                <span class="style-title">Top Edge Bar</span>
+                <span class="style-desc">Slim progress bar at top</span>
+              </button>
+              <button type="button" class="style-card" data-style="hidden">
+                <span class="style-title">Toolbar Only</span>
+                <span class="style-desc">No on-page timer, still locks</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field" id="position-field">
+            <label class="field-label">Default Corner</label>
+            <div class="pos-grid" id="pos-options">
+              <button type="button" class="pos-btn" data-pos="top-left">Top Left</button>
+              <button type="button" class="pos-btn" data-pos="top-right">Top Right</button>
+              <button type="button" class="pos-btn" data-pos="bottom-left">Bottom Left</button>
+              <button type="button" class="pos-btn" data-pos="bottom-right">Bottom Right</button>
+            </div>
+          </div>
+
+          <div class="sliders-row">
+            <div class="field">
+              <label class="field-label" for="opacity-range">Opacity <span id="opacity-val">92%</span></label>
+              <input type="range" id="opacity-range" min="40" max="100" value="92">
+            </div>
+            <div class="field">
+              <label class="field-label" for="blur-range">Lock Screen Blur <span id="blur-val">18px</span></label>
+              <input type="range" id="blur-range" min="6" max="32" value="18">
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="show-exact-time" checked>
+            <span>Show remaining time text inside the timer</span>
+          </label>
+        </div>
+
+        <!-- Live interactive preview -->
+        <div class="preview-col">
+          <div class="preview-label">Live Preview</div>
+          <div class="browser-mock" id="preview-stage">
+            <div class="mock-chrome">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="mock-url">youtube.com/watch</span>
+            </div>
+            <div class="mock-body">
+              <div class="mock-video"></div>
+              <div class="mock-line wide"></div>
+              <div class="mock-line"></div>
+              <div id="preview-widget-slot"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Groups -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Site Groups</h2>
+          <p class="muted">Share one daily time pool across multiple websites (for example, 1 hour total across Instagram, X, and Reddit).</p>
+        </div>
+      </div>
+
+      <form class="inline-form" id="group-form">
+        <input type="text" id="new-group-name" placeholder="Group name (e.g. Social Media)" required>
+        <input type="text" id="new-group-domains" placeholder="Domains: instagram.com, x.com, reddit.com" required>
+        <div class="limit-wrap">
+          <input type="number" id="new-group-limit" min="1" max="1440" value="60" required>
+          <span>min/day</span>
+        </div>
+        <button type="submit" class="btn btn-primary">Create Group</button>
+      </form>
+
+      <div class="items-list" id="options-groups-list"></div>
+    </section>
+
+    <!-- Individual Sites -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Individual Sites</h2>
+          <p class="muted">Set standalone daily limits for specific websites. If a site is also in a group, whichever limit runs out first applies.</p>
+        </div>
+      </div>
+
+      <form class="inline-form" id="site-form">
+        <input type="text" id="new-site-domain" placeholder="Website domain (e.g. youtube.com)" required>
+        <div class="limit-wrap">
+          <input type="number" id="new-site-limit" min="1" max="1440" value="45" required>
+          <span>min/day</span>
+        </div>
+        <button type="submit" class="btn btn-primary">Add Site</button>
+      </form>
+
+      <div class="items-list" id="options-sites-list"></div>
+    </section>
+
+    <!-- Cross-Device Sync -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Cross-Device Sync (Firefox Account)</h2>
+          <p class="muted">
+            Limits, groups, and daily screen time automatically sync across all browsers signed into your Firefox Account using built-in
+            <code>browser.storage.sync</code> — no external server or account needed.
+          </p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="sync-now-btn">Sync Now</button>
+      </div>
+
+      <form class="device-name-form" id="device-name-form">
+        <label for="device-name-input">This device’s name:</label>
+        <input type="text" id="device-name-input" maxlength="32" placeholder="e.g. MacBook Pro">
+        <button type="submit" class="btn btn-secondary">Save Name</button>
+      </form>
+
+      <div class="devices-list" id="devices-list"></div>
+    </section>
+  </div>
+
+  <script src="../shared/core.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
