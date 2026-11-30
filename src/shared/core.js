@@ -5,11 +5,14 @@
 
   const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
-    widgetStyle: 'wheel', // 'wheel' | 'bar' | 'pill' | 'hidden'
-    widgetPosition: 'bottom-right', // 'top-right' | 'bottom-right' | 'top-left' | 'bottom-left'
-    widgetOpacity: 0.92,
+    widgetStyle: 'wheel', // 'wheel' | 'hud' | 'pill' | 'bar' | 'hidden'
+    widgetPosition: 'top-right', // 'top-right' | 'bottom-right' | 'top-left' | 'bottom-left'
+    widgetSize: 'medium', // 'compact' | 'medium' | 'large'
+    widgetOpacity: 0.94,
     showExactTime: true,
     blurStrength: 18,
+    resetHour: 4, // 0-23 local hour (4 = 4:00 AM)
+    settingsVersion: 2,
   });
 
   function createDefaultSites() {
@@ -152,18 +155,42 @@
     };
   }
 
-  function getDateKey(date) {
-    const d = date instanceof Date ? date : new Date();
+  function normalizeResetHour(resetHour) {
+    const n = Math.floor(Number(resetHour));
+    if (!Number.isFinite(n)) return DEFAULT_SETTINGS.resetHour;
+    return ((n % 24) + 24) % 24;
+  }
+
+  /**
+   * Logical day key YYYY-MM-DD shifted by resetHour (default 4:00 AM).
+   * Times between 00:00 and 03:59 count toward the previous calendar day.
+   */
+  function getDateKey(date, resetHour = DEFAULT_SETTINGS.resetHour) {
+    const d = date instanceof Date ? new Date(date.getTime()) : new Date();
+    const hr = normalizeResetHour(resetHour);
+    d.setHours(d.getHours() - hr);
     const year = d.getFullYear();
     const month = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
   }
 
-  function getSecondsUntilMidnight(now) {
+  function getSecondsUntilReset(now, resetHour = DEFAULT_SETTINGS.resetHour) {
     const d = now instanceof Date ? now : new Date();
-    const midnight = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0);
-    return Math.max(0, Math.ceil((midnight.getTime() - d.getTime()) / 1000));
+    const hr = normalizeResetHour(resetHour);
+    const nextReset = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hr, 0, 0, 0);
+    if (d.getTime() >= nextReset.getTime()) {
+      nextReset.setDate(nextReset.getDate() + 1);
+    }
+    return Math.max(0, Math.ceil((nextReset.getTime() - d.getTime()) / 1000));
+  }
+
+  function formatResetHour(resetHour = DEFAULT_SETTINGS.resetHour) {
+    const hr = normalizeResetHour(resetHour);
+    if (hr === 0) return '12:00 AM';
+    if (hr < 12) return `${hr}:00 AM`;
+    if (hr === 12) return '12:00 PM';
+    return `${hr - 12}:00 PM`;
   }
 
   function usageKeyForDevice(deviceId) {
@@ -406,8 +433,11 @@
     domainMatches,
     matchSiteRule,
     matchSiteOrGroup,
+    normalizeResetHour,
     getDateKey,
-    getSecondsUntilMidnight,
+    getSecondsUntilReset,
+    getSecondsUntilMidnight: getSecondsUntilReset,
+    formatResetHour,
     usageKeyForDevice,
     aggregateUsage,
     computeGroupUsage,

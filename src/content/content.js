@@ -1,6 +1,9 @@
 (function () {
   'use strict';
 
+  if (window.__SCREEN_LIMIT_LOADED__) return;
+  window.__SCREEN_LIMIT_LOADED__ = true;
+
   const Core = window.ScreenLimitCore;
   const api = typeof browser !== 'undefined' ? browser : chrome;
 
@@ -9,6 +12,8 @@
   const HOST_ID = 'screen-limit-extension-root';
   const RING_RADIUS = 24;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+  const HUD_RADIUS = 18;
+  const HUD_CIRCUMFERENCE = 2 * Math.PI * HUD_RADIUS;
   const MINI_RADIUS = 9;
   const MINI_CIRCUMFERENCE = 2 * Math.PI * MINI_RADIUS;
 
@@ -17,7 +22,7 @@
   let shadow = null;
   let currentPayload = null;
   let isCollapsed = false;
-  let customOffset = null; // { left, top } when user drags widget
+  let customOffset = null;
   let mediaEnforcerTimer = null;
   let originalHtmlOverflow = null;
   let scrollLocked = false;
@@ -52,55 +57,58 @@
       cursor: grabbing !important;
     }
 
-    .sl-pos-bottom-right { right: 20px; bottom: 20px; }
-    .sl-pos-top-right    { right: 20px; top: 20px; }
-    .sl-pos-bottom-left  { left: 20px; bottom: 20px; }
-    .sl-pos-top-left     { left: 20px; top: 20px; }
+    .sl-pos-top-right    { right: 18px; top: 18px; }
+    .sl-pos-bottom-right { right: 18px; bottom: 18px; }
+    .sl-pos-top-left     { left: 18px; top: 18px; }
+    .sl-pos-bottom-left  { left: 18px; bottom: 18px; }
 
     /* ---------- Urgency colors ---------- */
-    .sl-normal   { --sl-accent: #38bdf8; --sl-glow: rgba(56, 189, 248, 0.28); }
-    .sl-warning  { --sl-accent: #f59e0b; --sl-glow: rgba(245, 158, 11, 0.34); }
-    .sl-critical { --sl-accent: #ef4444; --sl-glow: rgba(239, 68, 68, 0.42); }
+    .sl-normal   { --sl-accent: #38bdf8; --sl-glow: rgba(56, 189, 248, 0.30); }
+    .sl-warning  { --sl-accent: #f59e0b; --sl-glow: rgba(245, 158, 11, 0.38); }
+    .sl-critical { --sl-accent: #ef4444; --sl-glow: rgba(239, 68, 68, 0.48); }
 
     /* ---------- Style 1: Radial Wheel ---------- */
     .sl-wheel {
-      width: 64px;
-      height: 64px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.86);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38), 0 0 0 1px var(--sl-glow);
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--sl-glow);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: grab;
     }
 
+    .sl-wheel.sl-size-compact { width: 64px; height: 64px; }
+    .sl-wheel.sl-size-large   { width: 104px; height: 104px; }
+
     .sl-wheel:hover {
-      transform: scale(1.06);
-      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.48), 0 0 14px var(--sl-glow);
+      transform: scale(1.05);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 16px var(--sl-glow);
     }
 
     .sl-wheel.collapsed {
-      width: 24px;
-      height: 24px;
-      background: rgba(15, 23, 42, 0.92);
+      width: 28px !important;
+      height: 28px !important;
+      background: rgba(15, 23, 42, 0.94);
     }
 
     .sl-wheel.collapsed .sl-wheel-svg,
-    .sl-wheel.collapsed .sl-wheel-label {
+    .sl-wheel.collapsed .sl-wheel-center {
       display: none;
     }
 
     .sl-wheel-dot {
       display: none;
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       background: var(--sl-accent);
-      box-shadow: 0 0 8px var(--sl-accent);
+      box-shadow: 0 0 10px var(--sl-accent);
     }
 
     .sl-wheel.collapsed .sl-wheel-dot {
@@ -108,59 +116,166 @@
     }
 
     .sl-wheel-svg {
-      width: 58px;
-      height: 58px;
+      width: 90%;
+      height: 90%;
       transform: rotate(-90deg);
     }
 
     .sl-ring-bg {
       fill: none;
       stroke: rgba(148, 163, 184, 0.22);
-      stroke-width: 4.5;
+      stroke-width: 4.8;
     }
 
     .sl-ring-fg {
       fill: none;
       stroke: var(--sl-accent);
-      stroke-width: 4.5;
+      stroke-width: 4.8;
       stroke-linecap: round;
       transition: stroke-dashoffset 0.6s linear, stroke 0.3s ease;
     }
 
-    .sl-wheel-label {
+    .sl-wheel-center {
       position: absolute;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #f8fafc;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       pointer-events: none;
+      line-height: 1.05;
     }
 
-    .sl-critical.sl-wheel {
+    .sl-wheel-label {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    }
+
+    .sl-wheel.sl-size-compact .sl-wheel-label { font-size: 12.5px; }
+    .sl-wheel.sl-size-large   .sl-wheel-label { font-size: 20px; }
+
+    .sl-wheel-sub {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .sl-wheel.sl-size-compact .sl-wheel-sub { display: none; }
+    .sl-wheel.sl-size-large   .sl-wheel-sub { font-size: 10px; }
+
+    .sl-critical.sl-wheel,
+    .sl-critical.sl-hud {
       animation: sl-pulse 1.6s ease-in-out infinite;
     }
 
     @keyframes sl-pulse {
-      0%, 100% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(239, 68, 68, 0.5); }
-      50%      { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38), 0 0 18px 2px rgba(239, 68, 68, 0.65); }
+      0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(239, 68, 68, 0.55); }
+      50%      { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 20px 3px rgba(239, 68, 68, 0.7); }
     }
 
-    /* ---------- Style 2: Compact Pill ---------- */
+    /* ---------- Style 2: Corner HUD Card ---------- */
+    .sl-hud {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 15px 10px 11px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--sl-glow);
+      cursor: grab;
+      min-width: 158px;
+    }
+
+    .sl-hud.sl-size-compact { padding: 7px 11px 7px 8px; gap: 9px; min-width: 132px; }
+    .sl-hud.sl-size-large   { padding: 13px 18px 13px 14px; gap: 14px; min-width: 185px; }
+
+    .sl-hud:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), 0 0 14px var(--sl-glow);
+    }
+
+    .sl-hud.collapsed {
+      min-width: 0 !important;
+      padding: 8px !important;
+      border-radius: 999px;
+    }
+
+    .sl-hud.collapsed .sl-hud-ring,
+    .sl-hud.collapsed .sl-hud-text {
+      display: none;
+    }
+
+    .sl-hud.collapsed .sl-wheel-dot {
+      display: block;
+    }
+
+    .sl-hud-ring {
+      width: 44px;
+      height: 44px;
+      transform: rotate(-90deg);
+      flex-shrink: 0;
+    }
+
+    .sl-hud.sl-size-compact .sl-hud-ring { width: 34px; height: 34px; }
+    .sl-hud.sl-size-large   .sl-hud-ring { width: 52px; height: 52px; }
+
+    .sl-hud-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .sl-hud-time {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      color: #f8fafc;
+    }
+
+    .sl-hud.sl-size-compact .sl-hud-time { font-size: 16px; }
+    .sl-hud.sl-size-large   .sl-hud-time { font-size: 24px; }
+
+    .sl-hud-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-top: 2px;
+      max-width: 130px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ---------- Style 3: Compact Pill ---------- */
     .sl-pill {
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      padding: 7px 13px 7px 9px;
+      padding: 8px 14px 8px 10px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.90);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--sl-glow);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 0 0 1px var(--sl-glow);
       cursor: grab;
-      font-size: 12.5px;
+      font-size: 13.5px;
+    }
+
+    .sl-pill.sl-size-large {
+      padding: 10px 18px 10px 12px;
+      font-size: 15.5px;
     }
 
     .sl-pill:hover {
@@ -182,14 +297,14 @@
 
     .sl-pill-domain {
       color: #94a3b8;
-      font-size: 11.5px;
-      max-width: 120px;
+      font-size: 12px;
+      max-width: 130px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    /* ---------- Style 3: Top Edge Progress Bar ---------- */
+    /* ---------- Style 4: Top Edge Progress Bar ---------- */
     .sl-bar-wrap {
       position: fixed;
       top: 0;
@@ -201,7 +316,7 @@
 
     .sl-bar-track {
       width: 100%;
-      height: 4px;
+      height: 5px;
       background: rgba(15, 23, 42, 0.45);
       overflow: hidden;
     }
@@ -209,34 +324,34 @@
     .sl-bar-fill {
       height: 100%;
       background: var(--sl-accent);
-      box-shadow: 0 0 10px var(--sl-glow);
+      box-shadow: 0 0 12px var(--sl-glow);
       transition: width 0.6s linear, background-color 0.3s ease;
     }
 
     .sl-bar-chip {
       position: fixed;
-      top: 10px;
-      right: 14px;
+      top: 12px;
+      right: 16px;
       pointer-events: auto;
-      padding: 4px 10px;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.90);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      font-size: 11.5px;
-      font-weight: 600;
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      font-size: 13px;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: #f8fafc;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      gap: 7px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
       cursor: pointer;
     }
 
     .sl-bar-dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--sl-accent);
     }
@@ -513,7 +628,6 @@
     el.addEventListener('pointerup', endDrag);
     el.addEventListener('pointercancel', endDrag);
 
-    // Double-click snaps back to configured corner
     el.addEventListener('dblclick', () => {
       customOffset = null;
       render();
@@ -527,12 +641,12 @@
       el.style.right = 'auto';
       el.style.bottom = 'auto';
     } else {
-      el.classList.add(`sl-pos-${position || 'bottom-right'}`);
+      el.classList.add(`sl-pos-${position || 'top-right'}`);
     }
   }
 
   function renderLockScreen(container, payload) {
-    const { status, settings, devicesContributing, secondsUntilMidnight } = payload;
+    const { status, settings, devicesContributing, secondsUntilReset } = payload;
     lockPageInteraction();
 
     const lock = document.createElement('div');
@@ -574,9 +688,13 @@
     usedChip.textContent = `${Core.formatDuration(status.usedSeconds, 'short')} / ${Core.formatDuration(status.limitSeconds, 'short')} used`;
     stats.appendChild(usedChip);
 
+    const resetLabel = Core.formatResetHour(settings.resetHour);
+    const secsLeft = secondsUntilReset != null
+      ? secondsUntilReset
+      : Core.getSecondsUntilReset(new Date(), settings.resetHour);
     const resetChip = document.createElement('span');
     resetChip.className = 'sl-stat-chip';
-    resetChip.textContent = `Resets in ${Core.formatDuration(secondsUntilMidnight || Core.getSecondsUntilMidnight(), 'short')}`;
+    resetChip.textContent = `Resets at ${resetLabel} (${Core.formatDuration(secsLeft, 'short')})`;
     stats.appendChild(resetChip);
 
     if (Array.isArray(devicesContributing) && devicesContributing.length > 1) {
@@ -609,7 +727,7 @@
 
     const note = document.createElement('p');
     note.className = 'sl-lock-note';
-    note.textContent = 'You can pause Screen Limit or adjust this site’s limit anytime in Settings.';
+    note.textContent = 'You can pause Screen Limit or adjust this limit anytime in Settings.';
 
     card.append(iconWrap, title, sub, stats, actions, note);
     lock.appendChild(card);
@@ -623,12 +741,14 @@
     if (style === 'hidden') return;
 
     const urgencyClass = `sl-${status.urgency || 'normal'}`;
-    const opacity = Math.max(0.3, Math.min(1, Number(settings.widgetOpacity) || 0.92));
+    const sizeClass = `sl-size-${settings.widgetSize || 'medium'}`;
+    const opacity = Math.max(0.3, Math.min(1, Number(settings.widgetOpacity) || 0.94));
     const displayLabel = status.isGroup && status.groupName ? status.groupName : status.domain;
     const tooltipTarget = status.isGroup && status.groupName
       ? `${status.groupName} (${status.domain})`
       : status.domain;
     const tooltip = `${tooltipTarget} — ${Core.formatDuration(status.remainingSeconds, 'short')} left of ${Core.formatDuration(status.limitSeconds, 'short')} (drag to move, click to minimize)`;
+    const svgNS = 'http://www.w3.org/2000/svg';
 
     if (style === 'bar') {
       const wrap = document.createElement('div');
@@ -647,11 +767,11 @@
       if (settings.showExactTime !== false) {
         const chip = document.createElement('div');
         chip.className = 'sl-bar-chip';
-        chip.title = `${status.domain} — click to open settings`;
+        chip.title = `${tooltipTarget} — click to open settings`;
         const dot = document.createElement('span');
         dot.className = 'sl-bar-dot';
         const txt = document.createElement('span');
-        txt.textContent = Core.formatDuration(status.remainingSeconds, 'clock');
+        txt.textContent = `${Core.formatDuration(status.remainingSeconds, 'clock')} · ${displayLabel}`;
         chip.append(dot, txt);
         chip.addEventListener('click', () => {
           api.runtime.sendMessage({ type: 'OPEN_OPTIONS' }).catch(() => {});
@@ -663,15 +783,69 @@
       return;
     }
 
+    if (style === 'hud') {
+      const hud = document.createElement('div');
+      hud.className = `sl-widget sl-hud ${sizeClass} ${urgencyClass}${isCollapsed ? ' collapsed' : ''}`;
+      hud.style.opacity = String(opacity);
+      hud.title = tooltip;
+      applyPosition(hud, settings.widgetPosition);
+
+      const offset = HUD_CIRCUMFERENCE * (1 - status.ratioRemaining);
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('class', 'sl-hud-ring');
+      svg.setAttribute('viewBox', '0 0 44 44');
+
+      const bgCircle = document.createElementNS(svgNS, 'circle');
+      bgCircle.setAttribute('class', 'sl-ring-bg');
+      bgCircle.setAttribute('cx', '22');
+      bgCircle.setAttribute('cy', '22');
+      bgCircle.setAttribute('r', String(HUD_RADIUS));
+      bgCircle.style.strokeWidth = '4';
+
+      const fgCircle = document.createElementNS(svgNS, 'circle');
+      fgCircle.setAttribute('class', 'sl-ring-fg');
+      fgCircle.setAttribute('cx', '22');
+      fgCircle.setAttribute('cy', '22');
+      fgCircle.setAttribute('r', String(HUD_RADIUS));
+      fgCircle.style.strokeWidth = '4';
+      fgCircle.setAttribute('stroke-dasharray', String(HUD_CIRCUMFERENCE));
+      fgCircle.setAttribute('stroke-dashoffset', String(offset));
+
+      svg.append(bgCircle, fgCircle);
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'sl-hud-text';
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'sl-hud-time';
+      timeEl.textContent = Core.formatDuration(status.remainingSeconds, 'clock');
+
+      const lblEl = document.createElement('span');
+      lblEl.className = 'sl-hud-label';
+      lblEl.textContent = displayLabel;
+
+      textWrap.append(timeEl, lblEl);
+
+      const dot = document.createElement('span');
+      dot.className = 'sl-wheel-dot';
+
+      hud.append(svg, textWrap, dot);
+      attachDragBehavior(hud, () => {
+        isCollapsed = !isCollapsed;
+        render();
+      });
+      container.appendChild(hud);
+      return;
+    }
+
     if (style === 'pill') {
       const pill = document.createElement('div');
-      pill.className = `sl-widget sl-pill ${urgencyClass}`;
+      pill.className = `sl-widget sl-pill ${sizeClass} ${urgencyClass}`;
       pill.style.opacity = String(opacity);
       pill.title = tooltip;
       applyPosition(pill, settings.widgetPosition);
 
       const offset = MINI_CIRCUMFERENCE * (1 - status.ratioRemaining);
-      const svgNS = 'http://www.w3.org/2000/svg';
       const svg = document.createElementNS(svgNS, 'svg');
       svg.setAttribute('class', 'sl-pill-svg');
       svg.setAttribute('viewBox', '0 0 24 24');
@@ -712,13 +886,12 @@
 
     // Default: Radial Wheel
     const wheel = document.createElement('div');
-    wheel.className = `sl-widget sl-wheel ${urgencyClass}${isCollapsed ? ' collapsed' : ''}`;
+    wheel.className = `sl-widget sl-wheel ${sizeClass} ${urgencyClass}${isCollapsed ? ' collapsed' : ''}`;
     wheel.style.opacity = String(opacity);
     wheel.title = tooltip;
     applyPosition(wheel, settings.widgetPosition);
 
     const offset = RING_CIRCUMFERENCE * (1 - status.ratioRemaining);
-    const svgNS = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(svgNS, 'svg');
     svg.setAttribute('class', 'sl-wheel-svg');
     svg.setAttribute('viewBox', '0 0 60 60');
@@ -739,16 +912,25 @@
 
     svg.append(bgCircle, fgCircle);
 
+    const center = document.createElement('div');
+    center.className = 'sl-wheel-center';
+
     const label = document.createElement('span');
     label.className = 'sl-wheel-label';
     label.textContent = settings.showExactTime !== false
       ? Core.formatDuration(status.remainingSeconds, 'compact')
       : '';
 
+    const sub = document.createElement('span');
+    sub.className = 'sl-wheel-sub';
+    sub.textContent = settings.showExactTime !== false ? 'left' : '';
+
+    center.append(label, sub);
+
     const dot = document.createElement('span');
     dot.className = 'sl-wheel-dot';
 
-    wheel.append(svg, label, dot);
+    wheel.append(svg, center, dot);
     attachDragBehavior(wheel, () => {
       isCollapsed = !isCollapsed;
       render();
@@ -767,11 +949,9 @@
     const container = root.getElementById('sl-container');
     if (!container) return;
 
-    // Fast path: if already rendered and state is same mode (widget vs lock), update in place to keep drag smooth
-    const isLocked = currentPayload.status.isLocked;
     container.textContent = '';
 
-    if (isLocked) {
+    if (currentPayload.status.isLocked) {
       renderLockScreen(container, currentPayload);
     } else {
       renderTimerWidget(container, currentPayload);
@@ -817,14 +997,12 @@
     }
   }
 
-  // Listen for direct updates (e.g., when user adds the currently open site to the list!)
   api.runtime.onMessage.addListener((msg) => {
     if (msg && msg.type === 'STATUS_UPDATE') {
       handleStatus(msg);
     }
   });
 
-  // Initial check as early as document_start so already-locked sites blur immediately
   api.runtime
     .sendMessage({ type: 'GET_PAGE_STATUS', url: window.location.href })
     .then(handleStatus)

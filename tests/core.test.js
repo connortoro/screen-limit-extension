@@ -130,3 +130,30 @@ test('formatDuration formats compact, clock, badge, and short strings cleanly', 
   assert.equal(Core.formatDuration(125, 'clock'), '2:05');
   assert.equal(Core.formatDuration(0, 'badge'), '0');
 });
+
+test('getDateKey and getSecondsUntilReset honor 4:00 AM daily reset', () => {
+  assert.equal(Core.DEFAULT_SETTINGS.resetHour, 4);
+  assert.equal(Core.DEFAULT_SETTINGS.widgetPosition, 'top-right');
+
+  // 11:55 PM on Nov 29 -> belongs to Nov 29
+  const lateNight = new Date(2026, 10, 29, 23, 55, 0);
+  assert.equal(Core.getDateKey(lateNight, 4), '2026-11-29');
+
+  // 1:30 AM on Nov 30 -> still belongs to Nov 29 (before 4 AM reset)
+  const afterMidnight = new Date(2026, 10, 30, 1, 30, 0);
+  assert.equal(Core.getDateKey(afterMidnight, 4), '2026-11-29');
+  assert.equal(Core.getSecondsUntilReset(afterMidnight, 4), 2.5 * 3600);
+
+  // 3:59 AM on Nov 30 -> still belongs to Nov 29
+  const justBeforeReset = new Date(2026, 10, 30, 3, 59, 0);
+  assert.equal(Core.getDateKey(justBeforeReset, 4), '2026-11-29');
+  assert.equal(Core.getSecondsUntilReset(justBeforeReset, 4), 60);
+
+  // 4:00 AM on Nov 30 -> rolls over to Nov 30
+  const atReset = new Date(2026, 10, 30, 4, 0, 0);
+  assert.equal(Core.getDateKey(atReset, 4), '2026-11-30');
+  assert.equal(Core.getSecondsUntilReset(atReset, 4), 24 * 3600);
+
+  assert.equal(Core.formatResetHour(4), '4:00 AM');
+  assert.equal(Core.formatResetHour(0), '12:00 AM');
+});

@@ -8,12 +8,13 @@ A lightweight, zero-server Firefox extension that limits your daily screen time 
 
 - **Default Limits Ready Out of the Box**: Pre-configured with `youtube.com` (45m/day) and a **Social Media** group (1h/day shared across `instagram.com`, `x.com`, `twitter.com`, `reddit.com`, `tiktok.com`) — all editable or removable anytime.
 - **Site Groups & Individual Limits**: Create groups with a shared daily time pool (e.g., 1 hour total across Instagram, X, and Reddit), or set standalone limits for individual sites. If a site belongs to both, whichever runs out first applies.
-- **Customizable On-Site Visual Timer** (with live preview in Settings):
-  - **Radial Wheel** (default) — translucent circular progress ring that shifts from blue → amber → red, draggable anywhere, click to minimize.
-  - **Compact Pill** — mini ring + `MM:SS` countdown + site/group name.
-  - **Top Edge Bar** — slim progress bar pinned along the top of the viewport.
+- **Customizable On-Site Visual Timer** (top-right by default, with live preview & Compact/Medium/Large sizes in Settings):
+  - **Radial Wheel** (default) — large circular progress ring with crisp countdown, shifts from blue → amber → red, draggable anywhere, click to minimize.
+  - **Corner Card** — ring + big `MM:SS` readout + site/group name in one glanceable HUD card.
+  - **Compact Pill** — slim pill with mini ring + countdown + site/group name.
+  - **Top Edge Bar** — progress bar pinned along the top of the viewport.
   - **Toolbar Only** — hidden on-page, countdown shown on the extension toolbar badge.
-- **Lock Screen Overlay**: When daily time hits `0`, the page blurs, scrolling & media playback pause, and subsequent loads are blocked immediately until midnight (or until you pause/adjust limits in Settings).
+- **Lock Screen Overlay & 4:00 AM Daily Reset**: When daily time hits `0`, the page blurs, scrolling & media playback pause, and subsequent loads are blocked immediately until **4:00 AM** (configurable in Settings).
 - **Pause Anytime**: Flip the master switch in the toolbar popup or Settings page to turn Screen Limit off whenever you want.
 - **Cross-Device Sync with No Server Needed**: Uses Firefox's built-in `browser.storage.sync` (via your Firefox Account) with conflict-free per-device usage buckets so time spent on your laptop and desktop automatically adds together.
 

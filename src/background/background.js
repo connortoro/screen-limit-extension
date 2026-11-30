@@ -26,7 +26,7 @@
     if (!state || forceRefresh) {
       state = await Storage.getFullState();
     }
-    const today = Core.getDateKey();
+    const today = Core.getDateKey(new Date(), state.settings.resetHour);
     if (state.dateKey !== today) {
       state = await Storage.getFullState();
       dirtyLocal = false;
@@ -74,7 +74,7 @@
       status,
       settings: state.settings,
       devicesContributing,
-      secondsUntilMidnight: Core.getSecondsUntilMidnight(),
+      secondsUntilReset: Core.getSecondsUntilReset(new Date(), state.settings.resetHour),
     };
   }
 
@@ -394,10 +394,40 @@
     });
   });
 
+  async function injectIntoOpenTabs() {
+    if (!api.scripting || !api.scripting.executeScript) return;
+    try {
+      const tabs = await api.tabs.query({});
+      for (const tab of tabs) {
+        if (tab.id != null && tab.url && /^https?:\/\//i.test(tab.url)) {
+          await api.scripting
+            .executeScript({
+              target: { tabId: tab.id },
+              files: ['src/shared/core.js', 'src/content/content.js'],
+            })
+            .catch(() => {});
+          pushStatusToTab(tab.id, tab.url);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  if (api.permissions && api.permissions.onAdded) {
+    api.permissions.onAdded.addListener(() => {
+      ensureState(false).then(() => injectIntoOpenTabs());
+    });
+  }
+
   api.runtime.onMessage.addListener((message, sender) => {
     if (!message || typeof message !== 'object') return;
 
     switch (message.type) {
+      case 'INJECT_OPEN_TABS': {
+        return ensureState(false).then(() => injectIntoOpenTabs());
+      }
+
       case 'GET_PAGE_STATUS': {
         const url = (sender && sender.tab && sender.tab.url) || message.url;
         return ensureState(false).then(() => buildStatusForUrl(url));
@@ -412,7 +442,7 @@
           groups: s.groups,
           usageTotals: s.usageTotals,
           usageByDevice: s.usageByDevice,
-          secondsUntilMidnight: Core.getSecondsUntilMidnight(),
+          secondsUntilReset: Core.getSecondsUntilReset(new Date(), s.settings.resetHour),
         }));
       }
 
@@ -431,7 +461,7 @@
               groups: s.groups,
               usageTotals: s.usageTotals,
               usageByDevice: s.usageByDevice,
-              secondsUntilMidnight: Core.getSecondsUntilMidnight(),
+              secondsUntilReset: Core.getSecondsUntilReset(new Date(), s.settings.resetHour),
             };
           });
       }

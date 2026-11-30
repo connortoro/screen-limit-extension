@@ -56,8 +56,8 @@
     return updated;
   }
 
-  async function getLocalUsage() {
-    const today = Core.getDateKey();
+  async function getLocalUsage(resetHour) {
+    const today = Core.getDateKey(new Date(), resetHour);
     const res = await api.storage.local.get(LOCAL_USAGE_KEY);
     const existing = res && res[LOCAL_USAGE_KEY];
     if (existing && existing.date === today && existing.seconds && typeof existing.seconds === 'object') {
@@ -105,15 +105,28 @@
   }
 
   async function getFullState() {
-    const [identity, localUsage, rawSync] = await Promise.all([
+    const [identity, rawSync] = await Promise.all([
       getDeviceIdentity(),
-      getLocalUsage(),
       getSyncAll(),
     ]);
 
     const syncData = await ensureSeeded(rawSync);
-    const today = Core.getDateKey();
-    const settings = Core.mergeSettings(syncData.settings);
+    let settings = Core.mergeSettings(syncData.settings);
+
+    // One-time v2 migration: default to top-right placement & 4:00 AM reset
+    if (!syncData.settings || (Number(syncData.settings.settingsVersion) || 1) < 2) {
+      settings = Core.mergeSettings(
+        Object.assign({}, syncData.settings, {
+          widgetPosition: 'top-right',
+          resetHour: Core.DEFAULT_SETTINGS.resetHour,
+          settingsVersion: 2,
+        })
+      );
+      api.storage.sync.set({ settings }).catch(() => {});
+    }
+
+    const today = Core.getDateKey(new Date(), settings.resetHour);
+    const localUsage = await getLocalUsage(settings.resetHour);
     const sites = syncData.sites && typeof syncData.sites === 'object' ? syncData.sites : {};
     const groups = syncData.groups && typeof syncData.groups === 'object' ? syncData.groups : {};
 
@@ -289,12 +302,13 @@
 
   async function resetTodayUsageForDomains(domains) {
     const targetDomains = Array.isArray(domains) ? domains : [domains];
-    const today = Core.getDateKey();
-    const [identity, localUsage, syncData] = await Promise.all([
+    const [identity, syncData] = await Promise.all([
       getDeviceIdentity(),
-      getLocalUsage(),
       getSyncAll(),
     ]);
+    const settings = Core.mergeSettings(syncData.settings);
+    const today = Core.getDateKey(new Date(), settings.resetHour);
+    const localUsage = await getLocalUsage(settings.resetHour);
 
     let localChanged = false;
     for (const domain of targetDomains) {

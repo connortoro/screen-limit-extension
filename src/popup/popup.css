@@ -132,6 +132,32 @@ body {
   transform: translateX(15px);
 }
 
+/* Permission banner (Firefox MV3 opt-in host access) */
+.perm-banner {
+  margin: 10px 14px 0;
+  padding: 10px 12px;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.perm-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: #fde68a;
+}
+
+.perm-text strong {
+  color: #fef3c7;
+  font-size: 12px;
+}
+
 /* Quick add banner */
 .quick-banner {
   margin: 10px 14px 0;

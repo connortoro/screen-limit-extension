@@ -30,6 +30,14 @@
 
     <div id="toast" class="toast hidden"></div>
 
+    <section class="card perm-card hidden" id="options-perm-banner">
+      <div>
+        <h2>Enable On-Page Timer &amp; Lock Screen</h2>
+        <p class="muted">Firefox Manifest V3 requires 1-click site access permission before extensions can display the visual timer and lock overlay directly on webpages.</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="options-grant-perm-btn">Enable Site Access</button>
+    </section>
+
     <!-- Timer Appearance & Placement -->
     <section class="card">
       <div class="card-head">
@@ -46,20 +54,33 @@
             <div class="style-grid" id="style-options">
               <button type="button" class="style-card" data-style="wheel">
                 <span class="style-title">Radial Wheel</span>
-                <span class="style-desc">Circular ring with countdown</span>
+                <span class="style-desc">Large circular ring + countdown</span>
+              </button>
+              <button type="button" class="style-card" data-style="hud">
+                <span class="style-title">Corner Card</span>
+                <span class="style-desc">Ring + big clock + site/group</span>
               </button>
               <button type="button" class="style-card" data-style="pill">
                 <span class="style-title">Compact Pill</span>
-                <span class="style-desc">Mini ring + clock + site</span>
+                <span class="style-desc">Slim pill with mini ring</span>
               </button>
               <button type="button" class="style-card" data-style="bar">
                 <span class="style-title">Top Edge Bar</span>
-                <span class="style-desc">Slim progress bar at top</span>
+                <span class="style-desc">Progress bar along top edge</span>
               </button>
               <button type="button" class="style-card" data-style="hidden">
                 <span class="style-title">Toolbar Only</span>
                 <span class="style-desc">No on-page timer, still locks</span>
               </button>
+            </div>
+          </div>
+
+          <div class="field" id="size-field">
+            <label class="field-label">Timer Size</label>
+            <div class="size-grid" id="size-options">
+              <button type="button" class="pos-btn" data-size="compact">Compact</button>
+              <button type="button" class="pos-btn" data-size="medium">Medium</button>
+              <button type="button" class="pos-btn" data-size="large">Large</button>
             </div>
           </div>
 
@@ -71,6 +92,11 @@
               <button type="button" class="pos-btn" data-pos="bottom-left">Bottom Left</button>
               <button type="button" class="pos-btn" data-pos="bottom-right">Bottom Right</button>
             </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="reset-hour-select">Daily Reset Time</label>
+            <select id="reset-hour-select" class="select-input"></select>
           </div>
 
           <div class="sliders-row">

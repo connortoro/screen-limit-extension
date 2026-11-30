@@ -12,9 +12,14 @@
     masterEnabled: document.getElementById('master-enabled'),
     masterStatusLabel: document.getElementById('master-status-label'),
     toast: document.getElementById('toast'),
+    permBanner: document.getElementById('options-perm-banner'),
+    grantPermBtn: document.getElementById('options-grant-perm-btn'),
     styleBtns: document.querySelectorAll('#style-options .style-card'),
+    sizeField: document.getElementById('size-field'),
+    sizeBtns: document.querySelectorAll('#size-options .pos-btn'),
     posField: document.getElementById('position-field'),
     posBtns: document.querySelectorAll('#pos-options .pos-btn'),
+    resetHourSelect: document.getElementById('reset-hour-select'),
     opacityRange: document.getElementById('opacity-range'),
     opacityVal: document.getElementById('opacity-val'),
     blurRange: document.getElementById('blur-range'),
@@ -44,8 +49,27 @@
     toastTimer = setTimeout(() => els.toast.classList.add('hidden'), 2600);
   }
 
+  // Populate 24-hour reset dropdown (default 4:00 AM)
+  for (let h = 0; h < 24; h++) {
+    const opt = document.createElement('option');
+    opt.value = String(h);
+    opt.textContent = h === 4 ? '4:00 AM (default)' : Core.formatResetHour(h);
+    els.resetHourSelect.appendChild(opt);
+  }
+
+  async function checkHostPermissions() {
+    if (!api.permissions || !api.permissions.contains) return;
+    try {
+      const granted = await api.permissions.contains({ origins: ['http://*/*', 'https://*/*'] });
+      els.permBanner.classList.toggle('hidden', granted);
+    } catch {
+      els.permBanner.classList.add('hidden');
+    }
+  }
+
   async function loadState() {
     state = await api.runtime.sendMessage({ type: 'GET_FULL_STATE' });
+    await checkHostPermissions();
     render();
   }
 
@@ -83,6 +107,25 @@
       return;
     }
 
+    if (s.widgetStyle === 'hud') {
+      const hud = document.createElement('div');
+      hud.className = `pv-hud pv-pos-${s.widgetPosition}`;
+      hud.style.opacity = String(s.widgetOpacity);
+      hud.innerHTML = `
+        <svg width="38" height="38" viewBox="0 0 44 44" style="transform:rotate(-90deg)">
+          <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="4"></circle>
+          <circle cx="22" cy="22" r="18" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"
+                  stroke-dasharray="113.1" stroke-dashoffset="34"></circle>
+        </svg>
+        <div>
+          <div class="pv-hud-time">31:20</div>
+          <div class="pv-hud-sub">Social Media</div>
+        </div>
+      `;
+      els.previewSlot.appendChild(hud);
+      return;
+    }
+
     if (s.widgetStyle === 'pill') {
       const pill = document.createElement('div');
       pill.className = `pv-pill pv-pos-${s.widgetPosition}`;
@@ -101,16 +144,19 @@
     }
 
     // Wheel
+    const sizePx = s.widgetSize === 'large' ? 88 : s.widgetSize === 'compact' ? 58 : 74;
     const wheel = document.createElement('div');
     wheel.className = `pv-wheel pv-pos-${s.widgetPosition}`;
+    wheel.style.width = `${sizePx}px`;
+    wheel.style.height = `${sizePx}px`;
     wheel.style.opacity = String(s.widgetOpacity);
     wheel.innerHTML = `
-      <svg viewBox="0 0 60 60">
-        <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="4.5"></circle>
-        <circle cx="30" cy="30" r="24" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"
+      <svg viewBox="0 0 60 60" style="width:90%;height:90%;transform:rotate(-90deg)">
+        <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="4.8"></circle>
+        <circle cx="30" cy="30" r="24" fill="none" stroke="#38bdf8" stroke-width="4.8" stroke-linecap="round"
                 stroke-dasharray="150.8" stroke-dashoffset="46"></circle>
       </svg>
-      <span class="pv-wheel-txt">${s.showExactTime ? '31m' : ''}</span>
+      <span class="pv-wheel-txt" style="font-size:${s.widgetSize === 'large' ? 16 : s.widgetSize === 'compact' ? 11 : 14}px">${s.showExactTime ? '31m' : ''}</span>
     `;
     els.previewSlot.appendChild(wheel);
   }
@@ -120,10 +166,16 @@
     els.styleBtns.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.style === s.widgetStyle);
     });
+    els.sizeBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.size === (s.widgetSize || 'medium'));
+    });
     els.posBtns.forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.pos === s.widgetPosition);
     });
-    els.posField.classList.toggle('hidden', s.widgetStyle === 'bar' || s.widgetStyle === 'hidden');
+    const hidePos = s.widgetStyle === 'bar' || s.widgetStyle === 'hidden';
+    els.posField.classList.toggle('hidden', hidePos);
+    els.sizeField.classList.toggle('hidden', hidePos);
+    els.resetHourSelect.value = String(Core.normalizeResetHour(s.resetHour));
 
     const opPct = Math.round((Number(s.widgetOpacity) || 0.92) * 100);
     els.opacityRange.value = String(opPct);
@@ -405,6 +457,19 @@
   }
 
   // Event listeners
+  els.grantPermBtn.addEventListener('click', async () => {
+    try {
+      const granted = await api.permissions.request({ origins: ['http://*/*', 'https://*/*'] });
+      if (granted) {
+        await api.runtime.sendMessage({ type: 'INJECT_OPEN_TABS' });
+        els.permBanner.classList.add('hidden');
+        showToast('On-page timer enabled on all sites');
+      }
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
   els.masterEnabled.addEventListener('change', async () => {
     await Storage.updateSettings({ enabled: els.masterEnabled.checked });
     showToast(els.masterEnabled.checked ? 'Screen Limit enabled' : 'Screen Limit paused');
@@ -418,11 +483,25 @@
     });
   });
 
+  els.sizeBtns.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      await Storage.updateSettings({ widgetSize: btn.dataset.size });
+      await loadState();
+    });
+  });
+
   els.posBtns.forEach((btn) => {
     btn.addEventListener('click', async () => {
       await Storage.updateSettings({ widgetPosition: btn.dataset.pos });
       await loadState();
     });
+  });
+
+  els.resetHourSelect.addEventListener('change', async () => {
+    const resetHour = Number(els.resetHourSelect.value);
+    await Storage.updateSettings({ resetHour });
+    showToast(`Daily limits will reset at ${Core.formatResetHour(resetHour)}`);
+    await loadState();
   });
 
   els.opacityRange.addEventListener('input', () => {

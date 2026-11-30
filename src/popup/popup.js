@@ -12,6 +12,8 @@
   const els = {
     masterToggle: document.getElementById('master-toggle'),
     statusSubtitle: document.getElementById('status-subtitle'),
+    permBanner: document.getElementById('perm-banner'),
+    grantPermBtn: document.getElementById('grant-perm-btn'),
     quickBanner: document.getElementById('quick-banner'),
     quickDomain: document.getElementById('quick-domain'),
     quickGroupSelect: document.getElementById('quick-group-select'),
@@ -56,8 +58,19 @@
     els.panelSites.classList.toggle('hidden', name !== 'sites');
   }
 
+  async function checkHostPermissions() {
+    if (!api.permissions || !api.permissions.contains) return;
+    try {
+      const granted = await api.permissions.contains({ origins: ['http://*/*', 'https://*/*'] });
+      els.permBanner.classList.toggle('hidden', granted);
+    } catch {
+      els.permBanner.classList.add('hidden');
+    }
+  }
+
   async function loadState() {
     state = await api.runtime.sendMessage({ type: 'GET_FULL_STATE' });
+    await checkHostPermissions();
     try {
       const tabs = await api.tabs.query({ active: true, currentWindow: true });
       const active = tabs && tabs[0];
@@ -335,8 +348,9 @@
   function render() {
     if (!state) return;
     els.masterToggle.checked = Boolean(state.settings.enabled);
+    const resetLabel = Core.formatResetHour(state.settings.resetHour);
     els.statusSubtitle.textContent = state.settings.enabled
-      ? `Active · Resets in ${Core.formatDuration(state.secondsUntilMidnight, 'short')}`
+      ? `Active · Resets at ${resetLabel} (${Core.formatDuration(state.secondsUntilReset, 'short')})`
       : 'Paused · All timers and locks are off';
 
     const deviceCount = Math.max(1, (state.usageByDevice || []).length);
@@ -348,6 +362,18 @@
   }
 
   // Event listeners
+  els.grantPermBtn.addEventListener('click', async () => {
+    try {
+      const granted = await api.permissions.request({ origins: ['http://*/*', 'https://*/*'] });
+      if (granted) {
+        await api.runtime.sendMessage({ type: 'INJECT_OPEN_TABS' });
+        els.permBanner.classList.add('hidden');
+      }
+    } catch (err) {
+      showError(err.message);
+    }
+  });
+
   els.masterToggle.addEventListener('change', async () => {
     await Storage.updateSettings({ enabled: els.masterToggle.checked });
     await loadState();
