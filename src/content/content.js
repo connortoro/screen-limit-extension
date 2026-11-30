@@ -12,11 +12,11 @@
   if (!Core || !api || !api.runtime) return;
 
   const HOST_ID = 'screen-limit-extension-root';
-  const RING_RADIUS = 24;
+  const RING_RADIUS = 25;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-  const HUD_RADIUS = 18;
+  const HUD_RADIUS = 16;
   const HUD_CIRCUMFERENCE = 2 * Math.PI * HUD_RADIUS;
-  const MINI_RADIUS = 9;
+  const MINI_RADIUS = 8;
   const MINI_CIRCUMFERENCE = 2 * Math.PI * MINI_RADIUS;
 
   let port = null;
@@ -36,21 +36,22 @@
       inset: 0;
       z-index: 2147483647;
       pointer-events: none;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      color: #f8fafc;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #ededed;
+      -webkit-font-smoothing: antialiased;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    /* ---------- Shared widget positioning ---------- */
+    /* ---------- Positioning ---------- */
     .sl-widget {
       position: fixed;
       pointer-events: auto;
       user-select: none;
       touch-action: none;
-      transition: transform 0.18s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, border-color 0.16s ease;
       z-index: 10;
     }
 
@@ -59,44 +60,44 @@
       cursor: grabbing !important;
     }
 
-    .sl-pos-top-right    { right: 18px; top: 18px; }
-    .sl-pos-bottom-right { right: 18px; bottom: 18px; }
-    .sl-pos-top-left     { left: 18px; top: 18px; }
-    .sl-pos-bottom-left  { left: 18px; bottom: 18px; }
+    .sl-pos-top-right    { right: 16px; top: 16px; }
+    .sl-pos-bottom-right { right: 16px; bottom: 16px; }
+    .sl-pos-top-left     { left: 16px; top: 16px; }
+    .sl-pos-bottom-left  { left: 16px; bottom: 16px; }
 
-    /* ---------- Urgency colors ---------- */
-    .sl-normal   { --sl-accent: #38bdf8; --sl-glow: rgba(56, 189, 248, 0.30); }
-    .sl-warning  { --sl-accent: #f59e0b; --sl-glow: rgba(245, 158, 11, 0.38); }
-    .sl-critical { --sl-accent: #ef4444; --sl-glow: rgba(239, 68, 68, 0.48); }
+    /* ---------- Functional accent tokens (restrained, no neon) ---------- */
+    .sl-normal   { --sl-stroke: #ededed; --sl-dot: #ededed; }
+    .sl-warning  { --sl-stroke: #f5a623; --sl-dot: #f5a623; }
+    .sl-critical { --sl-stroke: #ff4444; --sl-dot: #ff4444; }
 
-    /* ---------- Style 1: Radial Wheel ---------- */
+    /* ---------- Style 1: Minimal Radial Wheel ---------- */
     .sl-wheel {
-      width: 84px;
-      height: 84px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.90);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(148, 163, 184, 0.24);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--sl-glow);
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: grab;
     }
 
-    .sl-wheel.sl-size-compact { width: 64px; height: 64px; }
-    .sl-wheel.sl-size-large   { width: 104px; height: 104px; }
+    .sl-wheel.sl-size-compact { width: 60px; height: 60px; }
+    .sl-wheel.sl-size-large   { width: 96px; height: 96px; }
 
     .sl-wheel:hover {
-      transform: scale(1.05);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52), 0 0 16px var(--sl-glow);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: scale(1.03);
     }
 
     .sl-wheel.collapsed {
-      width: 28px !important;
-      height: 28px !important;
-      background: rgba(15, 23, 42, 0.94);
+      width: 24px !important;
+      height: 24px !important;
+      background: rgba(10, 10, 10, 0.96);
     }
 
     .sl-wheel.collapsed .sl-wheel-svg,
@@ -104,37 +105,37 @@
       display: none;
     }
 
-    .sl-wheel-dot {
+    .sl-dot {
       display: none;
-      width: 11px;
-      height: 11px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: var(--sl-accent);
-      box-shadow: 0 0 10px var(--sl-accent);
+      background: var(--sl-dot);
     }
 
-    .sl-wheel.collapsed .sl-wheel-dot {
+    .sl-wheel.collapsed .sl-dot,
+    .sl-hud.collapsed .sl-dot {
       display: block;
     }
 
     .sl-wheel-svg {
-      width: 90%;
-      height: 90%;
+      width: 86%;
+      height: 86%;
       transform: rotate(-90deg);
     }
 
     .sl-ring-bg {
       fill: none;
-      stroke: rgba(148, 163, 184, 0.22);
-      stroke-width: 4.8;
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 2.8;
     }
 
     .sl-ring-fg {
       fill: none;
-      stroke: var(--sl-accent);
-      stroke-width: 4.8;
+      stroke: var(--sl-stroke);
+      stroke-width: 2.8;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.6s linear, stroke 0.3s ease;
+      transition: stroke-dashoffset 0.6s linear, stroke 0.25s ease;
     }
 
     .sl-wheel-center {
@@ -144,65 +145,54 @@
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      line-height: 1.05;
     }
 
     .sl-wheel-label {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #f8fafc;
+      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: #ededed;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+      line-height: 1;
     }
 
-    .sl-wheel.sl-size-compact .sl-wheel-label { font-size: 12.5px; }
-    .sl-wheel.sl-size-large   .sl-wheel-label { font-size: 20px; }
+    .sl-wheel.sl-size-compact .sl-wheel-label { font-size: 11.5px; }
+    .sl-wheel.sl-size-large   .sl-wheel-label { font-size: 17px; }
 
     .sl-wheel-sub {
-      font-size: 9px;
-      font-weight: 600;
+      font-size: 8.5px;
+      font-weight: 500;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #94a3b8;
-      margin-top: 2px;
+      letter-spacing: 0.08em;
+      color: #666666;
+      margin-top: 3px;
     }
 
     .sl-wheel.sl-size-compact .sl-wheel-sub { display: none; }
-    .sl-wheel.sl-size-large   .sl-wheel-sub { font-size: 10px; }
+    .sl-wheel.sl-size-large   .sl-wheel-sub { font-size: 9.5px; }
 
-    .sl-critical.sl-wheel,
-    .sl-critical.sl-hud {
-      animation: sl-pulse 1.6s ease-in-out infinite;
-    }
-
-    @keyframes sl-pulse {
-      0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(239, 68, 68, 0.55); }
-      50%      { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 20px 3px rgba(239, 68, 68, 0.7); }
-    }
-
-    /* ---------- Style 2: Corner HUD Card ---------- */
+    /* ---------- Style 2: Sharp Corner Card (HUD) ---------- */
     .sl-hud {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 10px 15px 10px 11px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.90);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(148, 163, 184, 0.24);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--sl-glow);
+      gap: 11px;
+      padding: 9px 14px 9px 10px;
+      border-radius: 10px;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
       cursor: grab;
-      min-width: 158px;
+      min-width: 146px;
     }
 
-    .sl-hud.sl-size-compact { padding: 7px 11px 7px 8px; gap: 9px; min-width: 132px; }
-    .sl-hud.sl-size-large   { padding: 13px 18px 13px 14px; gap: 14px; min-width: 185px; }
+    .sl-hud.sl-size-compact { padding: 7px 11px 7px 8px; gap: 8px; min-width: 122px; }
+    .sl-hud.sl-size-large   { padding: 12px 17px 12px 12px; gap: 13px; min-width: 172px; }
 
     .sl-hud:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), 0 0 14px var(--sl-glow);
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
     .sl-hud.collapsed {
@@ -216,19 +206,15 @@
       display: none;
     }
 
-    .sl-hud.collapsed .sl-wheel-dot {
-      display: block;
-    }
-
     .sl-hud-ring {
-      width: 44px;
-      height: 44px;
+      width: 36px;
+      height: 36px;
       transform: rotate(-90deg);
       flex-shrink: 0;
     }
 
-    .sl-hud.sl-size-compact .sl-hud-ring { width: 34px; height: 34px; }
-    .sl-hud.sl-size-large   .sl-hud-ring { width: 52px; height: 52px; }
+    .sl-hud.sl-size-compact .sl-hud-ring { width: 28px; height: 28px; }
+    .sl-hud.sl-size-large   .sl-hud-ring { width: 44px; height: 44px; }
 
     .sl-hud-text {
       display: flex;
@@ -237,76 +223,83 @@
     }
 
     .sl-hud-time {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
-      color: #f8fafc;
+      color: #ededed;
     }
 
-    .sl-hud.sl-size-compact .sl-hud-time { font-size: 16px; }
-    .sl-hud.sl-size-large   .sl-hud-time { font-size: 24px; }
+    .sl-hud.sl-size-compact .sl-hud-time { font-size: 14px; }
+    .sl-hud.sl-size-large   .sl-hud-time { font-size: 21px; }
 
     .sl-hud-label {
       font-size: 11px;
-      font-weight: 600;
-      color: #94a3b8;
+      font-weight: 500;
+      color: #777777;
       margin-top: 2px;
-      max-width: 130px;
+      max-width: 124px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    /* ---------- Style 3: Compact Pill ---------- */
+    /* ---------- Style 3: Minimal Pill ---------- */
     .sl-pill {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 8px 14px 8px 10px;
+      gap: 8px;
+      padding: 6px 12px 6px 8px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.90);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(148, 163, 184, 0.24);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38), 0 0 0 1px var(--sl-glow);
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
       cursor: grab;
-      font-size: 13.5px;
+      font-size: 12.5px;
     }
 
     .sl-pill.sl-size-large {
-      padding: 10px 18px 10px 12px;
-      font-size: 15.5px;
+      padding: 8px 15px 8px 10px;
+      font-size: 14px;
     }
 
     .sl-pill:hover {
-      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.22);
     }
 
     .sl-pill-svg {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       transform: rotate(-90deg);
       flex-shrink: 0;
     }
 
     .sl-pill-time {
-      font-weight: 700;
+      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
-      color: #f8fafc;
+      color: #ededed;
+      letter-spacing: -0.03em;
+    }
+
+    .sl-pill-sep {
+      color: #444444;
     }
 
     .sl-pill-domain {
-      color: #94a3b8;
-      font-size: 12px;
-      max-width: 130px;
+      color: #777777;
+      font-size: 11.5px;
+      max-width: 120px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    /* ---------- Style 4: Top Edge Progress Bar ---------- */
+    /* ---------- Style 4: Top Hairline Bar ---------- */
     .sl-bar-wrap {
       position: fixed;
       top: 0;
@@ -318,44 +311,48 @@
 
     .sl-bar-track {
       width: 100%;
-      height: 5px;
-      background: rgba(15, 23, 42, 0.45);
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
 
     .sl-bar-fill {
       height: 100%;
-      background: var(--sl-accent);
-      box-shadow: 0 0 12px var(--sl-glow);
-      transition: width 0.6s linear, background-color 0.3s ease;
+      background: var(--sl-stroke);
+      transition: width 0.6s linear, background-color 0.25s ease;
     }
 
     .sl-bar-chip {
       position: fixed;
-      top: 12px;
-      right: 16px;
+      top: 10px;
+      right: 14px;
       pointer-events: auto;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.90);
-      backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(148, 163, 184, 0.24);
-      font-size: 13px;
-      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
-      color: #f8fafc;
+      color: #ededed;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
       cursor: pointer;
     }
 
+    .sl-bar-chip:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
     .sl-bar-dot {
-      width: 8px;
-      height: 8px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--sl-accent);
+      background: var(--sl-dot);
     }
 
     /* ---------- Lock Screen Overlay ---------- */
@@ -367,11 +364,11 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(0, 0, 0, 0.78);
       backdrop-filter: blur(var(--sl-blur, 18px));
       -webkit-backdrop-filter: blur(var(--sl-blur, 18px));
       z-index: 100;
-      animation: sl-fade-in 0.22s ease-out;
+      animation: sl-fade-in 0.18s ease-out;
     }
 
     @keyframes sl-fade-in {
@@ -381,121 +378,126 @@
 
     .sl-card {
       width: 100%;
-      max-width: 430px;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 20px;
-      padding: 32px 28px 26px;
-      text-align: center;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-      color: #f8fafc;
+      max-width: 400px;
+      background: #0a0a0a;
+      border: 1px solid #222222;
+      border-radius: 12px;
+      padding: 28px 26px 24px;
+      text-align: left;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      color: #ededed;
+    }
+
+    .sl-lock-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
     }
 
     .sl-lock-icon {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 18px;
-      border-radius: 50%;
-      background: rgba(239, 68, 68, 0.14);
-      border: 2px solid rgba(239, 68, 68, 0.45);
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: #141414;
+      border: 1px solid #262626;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .sl-lock-icon svg {
-      width: 30px;
-      height: 30px;
-      stroke: #f87171;
+      width: 18px;
+      height: 18px;
+      stroke: #ededed;
       fill: none;
-      stroke-width: 2;
+      stroke-width: 1.75;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
 
     .sl-lock-title {
-      margin: 0 0 8px;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #f8fafc;
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: #ededed;
     }
 
     .sl-lock-sub {
       margin: 0 0 18px;
-      font-size: 14px;
-      line-height: 1.5;
-      color: #94a3b8;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #888888;
     }
 
     .sl-lock-sub strong {
-      color: #e2e8f0;
-      font-weight: 600;
+      color: #ededed;
+      font-weight: 500;
     }
 
     .sl-stats {
       display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 0;
+      margin-bottom: 20px;
+      border-top: 1px solid #1f1f1f;
+      border-bottom: 1px solid #1f1f1f;
+      font-size: 12.5px;
+      color: #888888;
     }
 
-    .sl-stat-chip {
-      font-size: 12px;
-      color: #cbd5e1;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      padding: 5px 11px;
-      border-radius: 999px;
+    .sl-stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sl-stat-val {
+      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      color: #ededed;
       font-variant-numeric: tabular-nums;
     }
 
     .sl-actions {
       display: flex;
-      gap: 10px;
-      justify-content: center;
+      gap: 8px;
     }
 
     .sl-btn {
       appearance: none;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 13.5px;
-      font-weight: 600;
+      border-radius: 7px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s ease, transform 0.1s ease;
+      transition: background 0.14s ease, border-color 0.14s ease;
       font-family: inherit;
-    }
-
-    .sl-btn:active {
-      transform: scale(0.98);
+      flex: 1;
+      text-align: center;
     }
 
     .sl-btn-primary {
-      background: #38bdf8;
-      color: #0f172a;
+      border: 1px solid #ededed;
+      background: #ededed;
+      color: #000000;
     }
 
     .sl-btn-primary:hover {
-      background: #7dd3fc;
+      background: #ffffff;
     }
 
     .sl-btn-secondary {
-      background: rgba(51, 65, 85, 0.85);
-      color: #e2e8f0;
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #0a0a0a;
+      color: #ededed;
+      border: 1px solid #2a2a2a;
     }
 
     .sl-btn-secondary:hover {
-      background: rgba(71, 85, 105, 0.95);
-    }
-
-    .sl-lock-note {
-      margin: 16px 0 0;
-      font-size: 11.5px;
-      color: #64748b;
+      background: #141414;
+      border-color: #3d3d3d;
     }
   `;
 
@@ -663,6 +665,9 @@
     const card = document.createElement('div');
     card.className = 'sl-card';
 
+    const head = document.createElement('div');
+    head.className = 'sl-lock-head';
+
     const iconWrap = document.createElement('div');
     iconWrap.className = 'sl-lock-icon';
     iconWrap.innerHTML = `
@@ -675,40 +680,49 @@
     const title = document.createElement('h1');
     title.className = 'sl-lock-title';
     title.textContent = "Time's up";
+    head.append(iconWrap, title);
 
     const sub = document.createElement('p');
     sub.className = 'sl-lock-sub';
     const targetStrong = document.createElement('strong');
     if (status.isGroup && status.groupName) {
       targetStrong.textContent = status.groupName;
-      sub.append('You reached your daily limit for ', targetStrong, ` (${status.domain}).`);
+      sub.append('Daily limit reached for ', targetStrong, ` (${status.domain}).`);
     } else {
       targetStrong.textContent = status.domain;
-      sub.append('You reached your daily limit on ', targetStrong, '.');
+      sub.append('Daily limit reached on ', targetStrong, '.');
     }
 
     const stats = document.createElement('div');
     stats.className = 'sl-stats';
 
-    const usedChip = document.createElement('span');
-    usedChip.className = 'sl-stat-chip';
-    usedChip.textContent = `${Core.formatDuration(status.usedSeconds, 'short')} / ${Core.formatDuration(status.limitSeconds, 'short')} used`;
-    stats.appendChild(usedChip);
+    const makeRow = (k, v) => {
+      const row = document.createElement('div');
+      row.className = 'sl-stat-row';
+      const label = document.createElement('span');
+      label.textContent = k;
+      const val = document.createElement('span');
+      val.className = 'sl-stat-val';
+      val.textContent = v;
+      row.append(label, val);
+      return row;
+    };
+
+    stats.appendChild(
+      makeRow(
+        'Used today',
+        `${Core.formatDuration(status.usedSeconds, 'short')} / ${Core.formatDuration(status.limitSeconds, 'short')}`
+      )
+    );
 
     const resetLabel = Core.formatResetHour(settings.resetHour);
     const secsLeft = secondsUntilReset != null
       ? secondsUntilReset
       : Core.getSecondsUntilReset(new Date(), settings.resetHour);
-    const resetChip = document.createElement('span');
-    resetChip.className = 'sl-stat-chip';
-    resetChip.textContent = `Resets at ${resetLabel} (${Core.formatDuration(secsLeft, 'short')})`;
-    stats.appendChild(resetChip);
+    stats.appendChild(makeRow('Resets', `${resetLabel} (${Core.formatDuration(secsLeft, 'short')})`));
 
     if (Array.isArray(devicesContributing) && devicesContributing.length > 1) {
-      const syncChip = document.createElement('span');
-      syncChip.className = 'sl-stat-chip';
-      syncChip.textContent = `Synced across ${devicesContributing.length} devices`;
-      stats.appendChild(syncChip);
+      stats.appendChild(makeRow('Synced', `${devicesContributing.length} devices`));
     }
 
     const actions = document.createElement('div');
@@ -717,7 +731,7 @@
     const settingsBtn = document.createElement('button');
     settingsBtn.type = 'button';
     settingsBtn.className = 'sl-btn sl-btn-primary';
-    settingsBtn.textContent = 'Open Settings';
+    settingsBtn.textContent = 'Settings';
     settingsBtn.addEventListener('click', () => {
       api.runtime.sendMessage({ type: 'OPEN_OPTIONS' }).catch(() => {});
     });
@@ -725,18 +739,13 @@
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'sl-btn sl-btn-secondary';
-    closeBtn.textContent = 'Close Tab';
+    closeBtn.textContent = 'Close tab';
     closeBtn.addEventListener('click', () => {
       api.runtime.sendMessage({ type: 'CLOSE_THIS_TAB' }).catch(() => {});
     });
 
     actions.append(settingsBtn, closeBtn);
-
-    const note = document.createElement('p');
-    note.className = 'sl-lock-note';
-    note.textContent = 'You can pause Screen Limit or adjust this limit anytime in Settings.';
-
-    card.append(iconWrap, title, sub, stats, actions, note);
+    card.append(head, sub, stats, actions);
     lock.appendChild(card);
     container.appendChild(lock);
   }
@@ -754,7 +763,7 @@
     const tooltipTarget = status.isGroup && status.groupName
       ? `${status.groupName} (${status.domain})`
       : status.domain;
-    const tooltip = `${tooltipTarget} — ${Core.formatDuration(status.remainingSeconds, 'short')} left of ${Core.formatDuration(status.limitSeconds, 'short')} (drag to move, click to minimize)`;
+    const tooltip = `${tooltipTarget} — ${Core.formatDuration(status.remainingSeconds, 'short')} left of ${Core.formatDuration(status.limitSeconds, 'short')} · Drag to move, click to minimize`;
     const svgNS = 'http://www.w3.org/2000/svg';
 
     if (style === 'bar') {
@@ -774,11 +783,11 @@
       if (settings.showExactTime !== false) {
         const chip = document.createElement('div');
         chip.className = 'sl-bar-chip';
-        chip.title = `${tooltipTarget} — click to open settings`;
+        chip.title = `${tooltipTarget} — open settings`;
         const dot = document.createElement('span');
         dot.className = 'sl-bar-dot';
         const txt = document.createElement('span');
-        txt.textContent = `${Core.formatDuration(status.remainingSeconds, 'clock')} · ${displayLabel}`;
+        txt.textContent = Core.formatDuration(status.remainingSeconds, 'clock');
         chip.append(dot, txt);
         chip.addEventListener('click', () => {
           api.runtime.sendMessage({ type: 'OPEN_OPTIONS' }).catch(() => {});
@@ -800,21 +809,21 @@
       const offset = HUD_CIRCUMFERENCE * (1 - status.ratioRemaining);
       const svg = document.createElementNS(svgNS, 'svg');
       svg.setAttribute('class', 'sl-hud-ring');
-      svg.setAttribute('viewBox', '0 0 44 44');
+      svg.setAttribute('viewBox', '0 0 40 40');
 
       const bgCircle = document.createElementNS(svgNS, 'circle');
       bgCircle.setAttribute('class', 'sl-ring-bg');
-      bgCircle.setAttribute('cx', '22');
-      bgCircle.setAttribute('cy', '22');
+      bgCircle.setAttribute('cx', '20');
+      bgCircle.setAttribute('cy', '20');
       bgCircle.setAttribute('r', String(HUD_RADIUS));
-      bgCircle.style.strokeWidth = '4';
+      bgCircle.style.strokeWidth = '2.6';
 
       const fgCircle = document.createElementNS(svgNS, 'circle');
       fgCircle.setAttribute('class', 'sl-ring-fg');
-      fgCircle.setAttribute('cx', '22');
-      fgCircle.setAttribute('cy', '22');
+      fgCircle.setAttribute('cx', '20');
+      fgCircle.setAttribute('cy', '20');
       fgCircle.setAttribute('r', String(HUD_RADIUS));
-      fgCircle.style.strokeWidth = '4';
+      fgCircle.style.strokeWidth = '2.6';
       fgCircle.setAttribute('stroke-dasharray', String(HUD_CIRCUMFERENCE));
       fgCircle.setAttribute('stroke-dashoffset', String(offset));
 
@@ -834,7 +843,7 @@
       textWrap.append(timeEl, lblEl);
 
       const dot = document.createElement('span');
-      dot.className = 'sl-wheel-dot';
+      dot.className = 'sl-dot';
 
       hud.append(svg, textWrap, dot);
       attachDragBehavior(hud, () => {
@@ -855,21 +864,21 @@
       const offset = MINI_CIRCUMFERENCE * (1 - status.ratioRemaining);
       const svg = document.createElementNS(svgNS, 'svg');
       svg.setAttribute('class', 'sl-pill-svg');
-      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('viewBox', '0 0 22 22');
 
       const bgCircle = document.createElementNS(svgNS, 'circle');
       bgCircle.setAttribute('class', 'sl-ring-bg');
-      bgCircle.setAttribute('cx', '12');
-      bgCircle.setAttribute('cy', '12');
+      bgCircle.setAttribute('cx', '11');
+      bgCircle.setAttribute('cy', '11');
       bgCircle.setAttribute('r', String(MINI_RADIUS));
-      bgCircle.style.strokeWidth = '3';
+      bgCircle.style.strokeWidth = '2.2';
 
       const fgCircle = document.createElementNS(svgNS, 'circle');
       fgCircle.setAttribute('class', 'sl-ring-fg');
-      fgCircle.setAttribute('cx', '12');
-      fgCircle.setAttribute('cy', '12');
+      fgCircle.setAttribute('cx', '11');
+      fgCircle.setAttribute('cy', '11');
       fgCircle.setAttribute('r', String(MINI_RADIUS));
-      fgCircle.style.strokeWidth = '3';
+      fgCircle.style.strokeWidth = '2.2';
       fgCircle.setAttribute('stroke-dasharray', String(MINI_CIRCUMFERENCE));
       fgCircle.setAttribute('stroke-dashoffset', String(offset));
 
@@ -881,6 +890,11 @@
       timeEl.textContent = Core.formatDuration(status.remainingSeconds, 'clock');
       pill.appendChild(timeEl);
 
+      const sep = document.createElement('span');
+      sep.className = 'sl-pill-sep';
+      sep.textContent = '·';
+      pill.appendChild(sep);
+
       const domainEl = document.createElement('span');
       domainEl.className = 'sl-pill-domain';
       domainEl.textContent = displayLabel;
@@ -891,7 +905,7 @@
       return;
     }
 
-    // Default: Radial Wheel
+    // Default: Minimal Radial Wheel
     const wheel = document.createElement('div');
     wheel.className = `sl-widget sl-wheel ${sizeClass} ${urgencyClass}${isCollapsed ? ' collapsed' : ''}`;
     wheel.style.opacity = String(opacity);
@@ -935,7 +949,7 @@
     center.append(label, sub);
 
     const dot = document.createElement('span');
-    dot.className = 'sl-wheel-dot';
+    dot.className = 'sl-dot';
 
     wheel.append(svg, center, dot);
     attachDragBehavior(wheel, () => {
@@ -952,8 +966,8 @@
       return;
     }
 
-    const root = ensureHost();
-    const container = root.getElementById('sl-container');
+    const rootShadow = ensureHost();
+    const container = rootShadow.getElementById('sl-container');
     if (!container) return;
 
     container.textContent = '';

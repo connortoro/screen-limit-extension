@@ -37,6 +37,9 @@
     openOptionsBtn: document.getElementById('open-options-btn'),
   };
 
+  const EDIT_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+  const DELETE_ICON = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>`;
+
   function showError(msg) {
     if (!msg) {
       els.errorBanner.classList.add('hidden');
@@ -147,7 +150,7 @@
       editBtn.type = 'button';
       editBtn.className = 'icon-btn';
       editBtn.title = 'Edit daily limit';
-      editBtn.textContent = '✎';
+      editBtn.innerHTML = EDIT_ICON;
       editBtn.addEventListener('click', async () => {
         const currentMins = Math.round(group.limitSeconds / 60);
         const next = window.prompt(`Daily limit in minutes for "${group.name}":`, String(currentMins));
@@ -182,7 +185,7 @@
       delBtn.type = 'button';
       delBtn.className = 'icon-btn danger';
       delBtn.title = 'Delete group';
-      delBtn.textContent = '✕';
+      delBtn.innerHTML = DELETE_ICON;
       delBtn.addEventListener('click', async () => {
         await Storage.removeGroup(group.id);
         await loadState();
@@ -286,7 +289,7 @@
       editBtn.type = 'button';
       editBtn.className = 'icon-btn';
       editBtn.title = 'Edit daily limit';
-      editBtn.textContent = '✎';
+      editBtn.innerHTML = EDIT_ICON;
       editBtn.addEventListener('click', async () => {
         const currentMins = Math.round(rule.limitSeconds / 60);
         const next = window.prompt(`Daily limit in minutes for ${domain}:`, String(currentMins));
@@ -315,7 +318,7 @@
       delBtn.type = 'button';
       delBtn.className = 'icon-btn danger';
       delBtn.title = 'Remove site';
-      delBtn.textContent = '✕';
+      delBtn.innerHTML = DELETE_ICON;
       delBtn.addEventListener('click', async () => {
         await Storage.removeSite(domain);
         await loadState();
@@ -350,11 +353,11 @@
     els.masterToggle.checked = Boolean(state.settings.enabled);
     const resetLabel = Core.formatResetHour(state.settings.resetHour);
     els.statusSubtitle.textContent = state.settings.enabled
-      ? `Active · Resets at ${resetLabel} (${Core.formatDuration(state.secondsUntilReset, 'short')})`
-      : 'Paused · All timers and locks are off';
+      ? `Resets ${resetLabel} · ${Core.formatDuration(state.secondsUntilReset, 'short')}`
+      : 'Paused · Timers and locks off';
 
     const deviceCount = Math.max(1, (state.usageByDevice || []).length);
-    els.syncLabel.textContent = `Firefox Sync · ${deviceCount} ${deviceCount === 1 ? 'device' : 'devices'}`;
+    els.syncLabel.textContent = `Sync · ${deviceCount} ${deviceCount === 1 ? 'device' : 'devices'}`;
 
     renderQuickBanner();
     renderGroups();

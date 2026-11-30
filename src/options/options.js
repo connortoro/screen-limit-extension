@@ -112,10 +112,10 @@
       hud.className = `pv-hud pv-pos-${s.widgetPosition}`;
       hud.style.opacity = String(s.widgetOpacity);
       hud.innerHTML = `
-        <svg width="38" height="38" viewBox="0 0 44 44" style="transform:rotate(-90deg)">
-          <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="4"></circle>
-          <circle cx="22" cy="22" r="18" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"
-                  stroke-dasharray="113.1" stroke-dashoffset="34"></circle>
+        <svg width="34" height="34" viewBox="0 0 40 40" style="transform:rotate(-90deg)">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2.6"></circle>
+          <circle cx="20" cy="20" r="16" fill="none" stroke="#ededed" stroke-width="2.6" stroke-linecap="round"
+                  stroke-dasharray="100.5" stroke-dashoffset="30"></circle>
         </svg>
         <div>
           <div class="pv-hud-time">31:20</div>
@@ -131,13 +131,14 @@
       pill.className = `pv-pill pv-pos-${s.widgetPosition}`;
       pill.style.opacity = String(s.widgetOpacity);
       pill.innerHTML = `
-        <svg width="20" height="20" viewBox="0 0 24 24" style="transform:rotate(-90deg)">
-          <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="3"></circle>
-          <circle cx="12" cy="12" r="9" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"
-                  stroke-dasharray="56.5" stroke-dashoffset="18"></circle>
+        <svg width="18" height="18" viewBox="0 0 22 22" style="transform:rotate(-90deg)">
+          <circle cx="11" cy="11" r="8" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.2"></circle>
+          <circle cx="11" cy="11" r="8" fill="none" stroke="#ededed" stroke-width="2.2" stroke-linecap="round"
+                  stroke-dasharray="50.3" stroke-dashoffset="16"></circle>
         </svg>
         <span>${s.showExactTime ? '31:20' : ''}</span>
-        <span style="color:#94a3b8;font-weight:500;font-size:11px;">youtube.com</span>
+        <span style="color:#444444">·</span>
+        <span style="color:#777777;font-family:inherit;font-weight:500;font-size:11px;">youtube.com</span>
       `;
       els.previewSlot.appendChild(pill);
       return;
@@ -151,12 +152,12 @@
     wheel.style.height = `${sizePx}px`;
     wheel.style.opacity = String(s.widgetOpacity);
     wheel.innerHTML = `
-      <svg viewBox="0 0 60 60" style="width:90%;height:90%;transform:rotate(-90deg)">
-        <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="4.8"></circle>
-        <circle cx="30" cy="30" r="24" fill="none" stroke="#38bdf8" stroke-width="4.8" stroke-linecap="round"
-                stroke-dasharray="150.8" stroke-dashoffset="46"></circle>
+      <svg viewBox="0 0 60 60" style="width:86%;height:86%;transform:rotate(-90deg)">
+        <circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2.8"></circle>
+        <circle cx="30" cy="30" r="25" fill="none" stroke="#ededed" stroke-width="2.8" stroke-linecap="round"
+                stroke-dasharray="157.1" stroke-dashoffset="48"></circle>
       </svg>
-      <span class="pv-wheel-txt" style="font-size:${s.widgetSize === 'large' ? 16 : s.widgetSize === 'compact' ? 11 : 14}px">${s.showExactTime ? '31m' : ''}</span>
+      <span class="pv-wheel-txt" style="font-size:${s.widgetSize === 'large' ? 16 : s.widgetSize === 'compact' ? 11 : 13.5}px">${s.showExactTime ? '31m' : ''}</span>
     `;
     els.previewSlot.appendChild(wheel);
   }

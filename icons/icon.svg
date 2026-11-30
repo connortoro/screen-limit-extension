@@ -1,24 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#1e293b"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="55%" stop-color="#818cf8"/>
-      <stop offset="100%" stop-color="#c084fc"/>
-    </linearGradient>
-  </defs>
-  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
-  <!-- Background track ring -->
-  <circle cx="64" cy="64" r="38" fill="none" stroke="#334155" stroke-width="11"/>
-  <!-- Active progress arc (~72% of circumference 238.76 = 172) -->
-  <circle cx="64" cy="64" r="38" fill="none" stroke="url(#ring)" stroke-width="11"
-          stroke-linecap="round" stroke-dasharray="172 240"
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#0a0a0a" stroke="#262626" stroke-width="5"/>
+  <!-- Subtle track -->
+  <circle cx="64" cy="64" r="36" fill="none" stroke="#262626" stroke-width="8"/>
+  <!-- Crisp white progress arc (~72%) -->
+  <circle cx="64" cy="64" r="36" fill="none" stroke="#ededed" stroke-width="8"
+          stroke-linecap="round" stroke-dasharray="164 230"
           transform="rotate(-90 64 64)"/>
-  <!-- Minimal clock hands -->
-  <line x1="64" y1="64" x2="64" y2="43" stroke="#f8fafc" stroke-width="5.5" stroke-linecap="round"/>
-  <line x1="64" y1="64" x2="78" y2="71" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="64" cy="64" r="5" fill="#f8fafc"/>
+  <!-- Minimal indicator dot at top -->
+  <circle cx="64" cy="64" r="5" fill="#ededed"/>
 </svg>

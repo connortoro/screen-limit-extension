@@ -84,7 +84,7 @@
       if (!state) return;
       if (!state.settings.enabled) {
         await api.action.setBadgeText({ tabId, text: 'OFF' });
-        await api.action.setBadgeBackgroundColor({ tabId, color: '#64748b' });
+        await api.action.setBadgeBackgroundColor({ tabId, color: '#262626' });
         return;
       }
 
@@ -97,11 +97,11 @@
       const badgeText = info.status.isLocked
         ? '0'
         : Core.formatDuration(info.status.remainingSeconds, 'badge');
-      let color = '#0ea5e9';
+      let color = '#171717';
       if (info.status.urgency === 'locked' || info.status.urgency === 'critical') {
-        color = '#ef4444';
+        color = '#dc2626';
       } else if (info.status.urgency === 'warning') {
-        color = '#f59e0b';
+        color = '#d97706';
       }
 
       await api.action.setBadgeText({ tabId, text: badgeText });

@@ -13,7 +13,7 @@
         <img src="../../icons/icon.svg" alt="" class="brand-icon">
         <div>
           <h1 class="brand-title">Screen Limit</h1>
-          <p class="brand-sub" id="status-subtitle">Active · Resets at midnight</p>
+          <p class="brand-sub" id="status-subtitle">Active · Resets 4:00 AM</p>
         </div>
       </div>
       <label class="switch" title="Pause or enable Screen Limit">
@@ -24,49 +24,52 @@
 
     <section class="perm-banner hidden" id="perm-banner">
       <div class="perm-text">
-        <strong>Enable on-page timer &amp; lock screen</strong>
-        <span>Firefox requires 1-click site access to show the timer on webpages.</span>
+        <strong>Enable on-page timer</strong>
+        <span>Grant site access so the timer can render on webpages.</span>
       </div>
       <button type="button" class="btn-primary" id="grant-perm-btn">Enable</button>
     </section>
 
     <section class="quick-banner hidden" id="quick-banner">
       <div class="quick-banner-top">
-        <span class="quick-label">Current site: <strong id="quick-domain"></strong></span>
+        <span class="quick-label">Current tab</span>
+        <strong class="quick-host" id="quick-domain"></strong>
       </div>
       <div class="quick-actions" id="quick-actions">
-        <button type="button" class="chip-btn" data-mins="15">+ 15m</button>
-        <button type="button" class="chip-btn" data-mins="30">+ 30m</button>
-        <button type="button" class="chip-btn" data-mins="60">+ 1h</button>
+        <button type="button" class="chip-btn" data-mins="15">15m</button>
+        <button type="button" class="chip-btn" data-mins="30">30m</button>
+        <button type="button" class="chip-btn" data-mins="60">1h</button>
         <select id="quick-group-select" class="mini-select" title="Add to group">
-          <option value="">+ Group…</option>
+          <option value="">Add to group…</option>
         </select>
       </div>
     </section>
 
-    <nav class="tabs" role="tablist">
-      <button type="button" class="tab active" data-tab="groups" role="tab" aria-selected="true">
-        Groups <span class="tab-count" id="groups-count">0</span>
-      </button>
-      <button type="button" class="tab" data-tab="sites" role="tab" aria-selected="false">
-        Sites <span class="tab-count" id="sites-count">0</span>
-      </button>
-    </nav>
+    <div class="tabs-wrap">
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="groups" role="tab" aria-selected="true">
+          Groups <span class="tab-count" id="groups-count">0</span>
+        </button>
+        <button type="button" class="tab" data-tab="sites" role="tab" aria-selected="false">
+          Sites <span class="tab-count" id="sites-count">0</span>
+        </button>
+      </nav>
+    </div>
 
     <div id="error-banner" class="error-banner hidden"></div>
 
     <!-- GROUPS TAB -->
     <section class="tab-panel" id="panel-groups">
-      <form class="add-form add-group-form" id="add-group-form">
+      <form class="add-form" id="add-group-form">
         <div class="form-row">
-          <input type="text" id="group-name-input" placeholder="Group name (e.g. Social Media)" required>
+          <input type="text" id="group-name-input" placeholder="Group name" required>
           <div class="limit-input-wrap">
             <input type="number" id="group-limit-input" min="1" max="1440" value="60" required>
-            <span class="unit">min</span>
+            <span class="unit">m</span>
           </div>
         </div>
         <div class="form-row">
-          <input type="text" id="group-domains-input" placeholder="Sites: instagram.com, x.com, reddit.com" required>
+          <input type="text" id="group-domains-input" placeholder="instagram.com, x.com, reddit.com" required>
           <button type="submit" class="btn-primary">Add</button>
         </div>
       </form>
@@ -78,10 +81,10 @@
     <section class="tab-panel hidden" id="panel-sites">
       <form class="add-form" id="add-site-form">
         <div class="form-row">
-          <input type="text" id="site-domain-input" placeholder="Domain (e.g. youtube.com)" required>
+          <input type="text" id="site-domain-input" placeholder="youtube.com" required>
           <div class="limit-input-wrap">
             <input type="number" id="site-limit-input" min="1" max="1440" value="30" required>
-            <span class="unit">min</span>
+            <span class="unit">m</span>
           </div>
           <button type="submit" class="btn-primary">Add</button>
         </div>
@@ -93,9 +96,15 @@
     <footer class="footer">
       <button type="button" class="sync-pill" id="sync-btn" title="Flush and refresh Firefox Sync">
         <span class="sync-dot"></span>
-        <span id="sync-label">Firefox Sync</span>
+        <span id="sync-label">Synced</span>
       </button>
-      <button type="button" class="link-btn" id="open-options-btn">Settings ⚙</button>
+      <button type="button" class="link-btn" id="open-options-btn">
+        <span>Settings</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17L17 7"></path>
+          <path d="M7 7h10v10"></path>
+        </svg>
+      </button>
     </footer>
   </div>
 
