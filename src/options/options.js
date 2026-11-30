@@ -546,20 +546,43 @@
       return;
     }
 
+    const makeRingSvg = (className, viewBox, cx, cy, r, sw, trackStroke, dashArray, dashOffset, inlineStyle) => {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      if (className) svg.setAttribute('class', className);
+      svg.setAttribute('viewBox', viewBox);
+      if (inlineStyle) svg.setAttribute('style', inlineStyle);
+
+      const bg = document.createElementNS(svgNS, 'circle');
+      bg.setAttribute('cx', String(cx));
+      bg.setAttribute('cy', String(cy));
+      bg.setAttribute('r', String(r));
+      bg.setAttribute('fill', 'none');
+      bg.setAttribute('stroke', trackStroke);
+      bg.setAttribute('stroke-width', String(sw));
+
+      const fg = document.createElementNS(svgNS, 'circle');
+      fg.setAttribute('cx', String(cx));
+      fg.setAttribute('cy', String(cy));
+      fg.setAttribute('r', String(r));
+      fg.setAttribute('fill', 'none');
+      fg.setAttribute('stroke', '#ededed');
+      fg.setAttribute('stroke-width', String(sw));
+      fg.setAttribute('stroke-linecap', 'round');
+      fg.setAttribute('stroke-dasharray', String(dashArray));
+      fg.setAttribute('stroke-dashoffset', String(dashOffset));
+
+      svg.append(bg, fg);
+      return svg;
+    };
+
     if (s.widgetStyle === 'hud') {
       const hud = el('div', `pv-hud pv-size-${size} pv-pos-${s.widgetPosition}`);
       hud.style.opacity = String(s.widgetOpacity);
-      hud.innerHTML = `
-        <svg class="pv-hud-ring" viewBox="0 0 40 40">
-          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2.6"></circle>
-          <circle cx="20" cy="20" r="16" fill="none" stroke="#ededed" stroke-width="2.6" stroke-linecap="round"
-                  stroke-dasharray="100.5" stroke-dashoffset="30"></circle>
-        </svg>
-        <div>
-          <div class="pv-hud-time">31:20</div>
-          <div class="pv-hud-sub">Social Media</div>
-        </div>
-      `;
+      const svg = makeRingSvg('pv-hud-ring', '0 0 40 40', 20, 20, 16, 2.6, 'rgba(255,255,255,0.1)', '100.5', '30');
+      const info = el('div');
+      info.append(el('div', 'pv-hud-time', '31:20'), el('div', 'pv-hud-sub', 'Social Media'));
+      hud.append(svg, info);
       els.previewSlot.appendChild(hud);
       return;
     }
@@ -567,15 +590,12 @@
     if (s.widgetStyle === 'pill') {
       const pill = el('div', `pv-pill pv-size-${size} pv-pos-${s.widgetPosition}`);
       pill.style.opacity = String(s.widgetOpacity);
-      pill.innerHTML = `
-        <svg class="pv-pill-ring" viewBox="0 0 22 22">
-          <circle cx="11" cy="11" r="8" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.2"></circle>
-          <circle cx="11" cy="11" r="8" fill="none" stroke="#ededed" stroke-width="2.2" stroke-linecap="round"
-                  stroke-dasharray="50.3" stroke-dashoffset="16"></circle>
-        </svg>
-        ${s.showExactTime ? '<span class="pv-pill-time">31:20</span><span class="pv-pill-sep">·</span>' : ''}
-        <span class="pv-pill-domain">youtube.com</span>
-      `;
+      const svg = makeRingSvg('pv-pill-ring', '0 0 22 22', 11, 11, 8, 2.2, 'rgba(255,255,255,0.12)', '50.3', '16');
+      pill.appendChild(svg);
+      if (s.showExactTime) {
+        pill.append(el('span', 'pv-pill-time', '31:20'), el('span', 'pv-pill-sep', '·'));
+      }
+      pill.appendChild(el('span', 'pv-pill-domain', 'youtube.com'));
       els.previewSlot.appendChild(pill);
       return;
     }
@@ -586,17 +606,24 @@
     wheel.style.width = `${sizePx}px`;
     wheel.style.height = `${sizePx}px`;
     wheel.style.opacity = String(s.widgetOpacity);
-    wheel.innerHTML = `
-      <svg viewBox="0 0 60 60" style="width:86%;height:86%;transform:rotate(-90deg)">
-        <circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2.8"></circle>
-        <circle cx="30" cy="30" r="25" fill="none" stroke="#ededed" stroke-width="2.8" stroke-linecap="round"
-                stroke-dasharray="157.1" stroke-dashoffset="48"></circle>
-      </svg>
-      <span class="pv-wheel-center">
-        <span class="pv-wheel-txt">${s.showExactTime ? '31m' : ''}</span>
-        ${s.showExactTime && size !== 'compact' ? '<span class="pv-wheel-sub">left</span>' : ''}
-      </span>
-    `;
+    const svg = makeRingSvg(
+      '',
+      '0 0 60 60',
+      30,
+      30,
+      25,
+      2.8,
+      'rgba(255,255,255,0.1)',
+      '157.1',
+      '48',
+      'width:86%;height:86%;transform:rotate(-90deg)'
+    );
+    const center = el('span', 'pv-wheel-center');
+    center.appendChild(el('span', 'pv-wheel-txt', s.showExactTime ? '31m' : ''));
+    if (s.showExactTime && size !== 'compact') {
+      center.appendChild(el('span', 'pv-wheel-sub', 'left'));
+    }
+    wheel.append(svg, center);
     els.previewSlot.appendChild(wheel);
   }
 

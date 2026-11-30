@@ -749,12 +749,18 @@
 
     const iconWrap = document.createElement('div');
     iconWrap.className = 'sl-lock-icon';
-    iconWrap.innerHTML = `
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="9"></circle>
-        <polyline points="12 7 12 12 15 14"></polyline>
-      </svg>
-    `;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const clockSvg = document.createElementNS(svgNS, 'svg');
+    clockSvg.setAttribute('viewBox', '0 0 24 24');
+    clockSvg.setAttribute('aria-hidden', 'true');
+    const clockCircle = document.createElementNS(svgNS, 'circle');
+    clockCircle.setAttribute('cx', '12');
+    clockCircle.setAttribute('cy', '12');
+    clockCircle.setAttribute('r', '9');
+    const clockHands = document.createElementNS(svgNS, 'polyline');
+    clockHands.setAttribute('points', '12 7 12 12 15 14');
+    clockSvg.append(clockCircle, clockHands);
+    iconWrap.appendChild(clockSvg);
 
     const title = document.createElement('h1');
     title.className = 'sl-lock-title';
