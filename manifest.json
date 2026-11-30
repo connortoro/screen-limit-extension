@@ -12,7 +12,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "screen-limit@connortoro.dev",
+      "id": "screen-limit-ext@connortoro.dev",
       "strict_min_version": "109.0",
       "data_collection_permissions": {
         "required": ["none"]

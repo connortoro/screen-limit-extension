@@ -49,7 +49,7 @@ Firefox requires extensions to be signed by Mozilla to stay installed permanentl
 
 ## How Cross-Device Sync Works
 
-Firefox includes `browser.storage.sync` for extensions that specify an add-on ID (`screen-limit@connortoro.dev` in `manifest.json`). When you are signed into the same **Firefox Account** (with Add-ons sync enabled in Firefox Settings → Sync):
+Firefox includes `browser.storage.sync` for extensions that specify an add-on ID (`screen-limit-ext@connortoro.dev` in `manifest.json`). When you are signed into the same **Firefox Account** (with Add-ons sync enabled in Firefox Settings → Sync):
 
 - Your **settings, individual sites, and site groups** sync automatically.
 - Each browser writes its daily usage only to its own `usage_<deviceId>` key (a conflict-free G-Counter), and every browser sums all devices' keys for today.
