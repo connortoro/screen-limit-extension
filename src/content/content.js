@@ -1,10 +1,12 @@
-(function () {
+(function (root) {
   'use strict';
 
-  if (window.__SCREEN_LIMIT_LOADED__) return;
-  window.__SCREEN_LIMIT_LOADED__ = true;
+  if (root.__SCREEN_LIMIT_LOADED__) return;
+  root.__SCREEN_LIMIT_LOADED__ = true;
 
-  const Core = window.ScreenLimitCore;
+  // In Firefox content scripts, globalThis is the sandbox global (not window),
+  // so core.js attaches ScreenLimitCore to globalThis.
+  const Core = root.ScreenLimitCore || window.ScreenLimitCore;
   const api = typeof browser !== 'undefined' ? browser : chrome;
 
   if (!Core || !api || !api.runtime) return;
@@ -498,11 +500,16 @@
   `;
 
   function ensureHost() {
-    if (hostEl && document.documentElement.contains(hostEl)) {
+    if (hostEl && document.documentElement && document.documentElement.contains(hostEl)) {
       return shadow;
     }
     hostEl = document.createElement('div');
     hostEl.id = HOST_ID;
+    hostEl.style.setProperty('display', 'block', 'important');
+    hostEl.style.setProperty('position', 'fixed', 'important');
+    hostEl.style.setProperty('inset', '0', 'important');
+    hostEl.style.setProperty('z-index', '2147483647', 'important');
+    hostEl.style.setProperty('pointer-events', 'none', 'important');
     shadow = hostEl.attachShadow({ mode: 'open' });
 
     const styleEl = document.createElement('style');
@@ -1007,4 +1014,4 @@
     .sendMessage({ type: 'GET_PAGE_STATUS', url: window.location.href })
     .then(handleStatus)
     .catch(() => {});
-})();
+})(typeof globalThis !== 'undefined' ? globalThis : this);
