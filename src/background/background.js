@@ -219,7 +219,7 @@
     const beforeStatus = beforeEffective.status;
 
     if (beforeStatus.isLocked) {
-      pushStatusToTab(activeTab.id, activeTab.url);
+      // Already locked — avoid re-pushing every second (prevents overlay flicker)
       return;
     }
 

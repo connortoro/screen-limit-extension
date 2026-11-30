@@ -12,8 +12,8 @@
       <div class="brand">
         <img src="../../icons/icon.svg" alt="" class="brand-icon">
         <div>
-          <h1>Screen Limit Settings</h1>
-          <p class="subtitle">Manage daily limits, site groups, on-page timer style, and Firefox Sync.</p>
+          <h1>Screen Limit</h1>
+          <p class="subtitle">Daily limits, site groups, on-page timer and Firefox Sync.</p>
         </div>
       </div>
       <div class="master-box">
@@ -28,37 +28,110 @@
       </div>
     </header>
 
-    <div id="toast" class="toast hidden"></div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
     <section class="card perm-card hidden" id="options-perm-banner">
       <div>
-        <h2>Enable On-Page Timer &amp; Lock Screen</h2>
-        <p class="muted">Firefox Manifest V3 requires 1-click site access permission before extensions can display the visual timer and lock overlay directly on webpages.</p>
+        <h2>Enable on-page timer &amp; lock screen</h2>
+        <p class="muted">Firefox Manifest V3 requires 1-click site access before extensions can show the visual timer and lock overlay on webpages.</p>
       </div>
       <button type="button" class="btn btn-primary" id="options-grant-perm-btn">Enable Site Access</button>
+    </section>
+
+    <!-- Groups -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Site Groups <span class="count-pill" id="groups-count">0</span></h2>
+          <p class="muted">One shared daily time pool across several websites — e.g. 1 hour total across Instagram, X and Reddit.</p>
+        </div>
+      </div>
+
+      <div class="items-list" id="options-groups-list"></div>
+
+      <form class="composer" id="group-form" novalidate>
+        <div class="composer-head">
+          <span class="composer-icon" aria-hidden="true">+</span>
+          <span class="composer-title">New group</span>
+        </div>
+
+        <div class="composer-fields">
+          <label class="fld">
+            <span class="fld-label">Group name</span>
+            <input type="text" id="new-group-name" class="text-input" placeholder="Social Media" maxlength="40" autocomplete="off">
+          </label>
+
+          <label class="fld">
+            <span class="fld-label">Websites <span class="fld-hint">Separate with commas or spaces</span></span>
+            <input type="text" id="new-group-domains" class="text-input mono" placeholder="instagram.com, x.com, reddit.com" autocomplete="off" spellcheck="false">
+          </label>
+
+          <div class="fld">
+            <span class="fld-label">Daily limit</span>
+            <div class="composer-limit-row">
+              <div class="limit-cluster" id="new-group-limit-slot"></div>
+              <button type="submit" class="btn btn-primary btn-lg">Create group</button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- Individual Sites -->
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Individual Sites <span class="count-pill" id="sites-count">0</span></h2>
+          <p class="muted">A standalone daily limit for one website. If it’s also in a group, whichever runs out first applies.</p>
+        </div>
+      </div>
+
+      <div class="items-list" id="options-sites-list"></div>
+
+      <form class="composer" id="site-form" novalidate>
+        <div class="composer-head">
+          <span class="composer-icon" aria-hidden="true">+</span>
+          <span class="composer-title">New site</span>
+        </div>
+
+        <div class="composer-fields">
+          <label class="fld">
+            <span class="fld-label">Website</span>
+            <input type="text" id="new-site-domain" class="text-input mono" placeholder="youtube.com" autocomplete="off" spellcheck="false">
+          </label>
+
+          <div class="fld">
+            <span class="fld-label">Daily limit</span>
+            <div class="composer-limit-row">
+              <div class="limit-cluster" id="new-site-limit-slot"></div>
+              <button type="submit" class="btn btn-primary btn-lg">Add site</button>
+            </div>
+          </div>
+        </div>
+      </form>
     </section>
 
     <!-- Timer Appearance & Placement -->
     <section class="card">
       <div class="card-head">
         <div>
-          <h2>On-Site Visual Timer</h2>
-          <p class="muted">Choose how remaining time appears on limited sites. You can also drag the wheel or pill anywhere on the page.</p>
+          <h2>On-Page Timer</h2>
+          <p class="muted">How remaining time appears on limited sites. You can also drag the timer anywhere on the page.</p>
         </div>
       </div>
 
       <div class="appearance-grid">
         <div class="controls-col">
           <div class="field">
-            <label class="field-label">Timer Style</label>
+            <span class="field-label">Style</span>
             <div class="style-grid" id="style-options">
               <button type="button" class="style-card" data-style="wheel">
                 <span class="style-title">Radial Wheel</span>
-                <span class="style-desc">Large circular ring + countdown</span>
+                <span class="style-desc">Circular ring + countdown</span>
               </button>
               <button type="button" class="style-card" data-style="hud">
                 <span class="style-title">Corner Card</span>
-                <span class="style-desc">Ring + big clock + site/group</span>
+                <span class="style-desc">Ring, clock and site name</span>
               </button>
               <button type="button" class="style-card" data-style="pill">
                 <span class="style-title">Compact Pill</span>
@@ -66,7 +139,7 @@
               </button>
               <button type="button" class="style-card" data-style="bar">
                 <span class="style-title">Top Edge Bar</span>
-                <span class="style-desc">Progress bar along top edge</span>
+                <span class="style-desc">Hairline progress on top</span>
               </button>
               <button type="button" class="style-card" data-style="hidden">
                 <span class="style-title">Toolbar Only</span>
@@ -76,8 +149,8 @@
           </div>
 
           <div class="field" id="size-field">
-            <label class="field-label">Timer Size</label>
-            <div class="size-grid" id="size-options">
+            <span class="field-label">Size</span>
+            <div class="seg size-grid" id="size-options">
               <button type="button" class="pos-btn" data-size="compact">Compact</button>
               <button type="button" class="pos-btn" data-size="medium">Medium</button>
               <button type="button" class="pos-btn" data-size="large">Large</button>
@@ -85,18 +158,20 @@
           </div>
 
           <div class="field" id="position-field">
-            <label class="field-label">Default Corner</label>
-            <div class="pos-grid" id="pos-options">
-              <button type="button" class="pos-btn" data-pos="top-left">Top Left</button>
-              <button type="button" class="pos-btn" data-pos="top-right">Top Right</button>
-              <button type="button" class="pos-btn" data-pos="bottom-left">Bottom Left</button>
-              <button type="button" class="pos-btn" data-pos="bottom-right">Bottom Right</button>
+            <span class="field-label">Default corner</span>
+            <div class="seg pos-grid" id="pos-options">
+              <button type="button" class="pos-btn" data-pos="top-left">Top left</button>
+              <button type="button" class="pos-btn" data-pos="top-right">Top right</button>
+              <button type="button" class="pos-btn" data-pos="bottom-left">Bottom left</button>
+              <button type="button" class="pos-btn" data-pos="bottom-right">Bottom right</button>
             </div>
           </div>
 
           <div class="field">
-            <label class="field-label" for="reset-hour-select">Daily Reset Time</label>
-            <select id="reset-hour-select" class="select-input"></select>
+            <label class="field-label" for="reset-hour-select">Daily reset time</label>
+            <div class="select-wrap">
+              <select id="reset-hour-select" class="select-input"></select>
+            </div>
           </div>
 
           <div class="sliders-row">
@@ -105,20 +180,20 @@
               <input type="range" id="opacity-range" min="40" max="100" value="92">
             </div>
             <div class="field">
-              <label class="field-label" for="blur-range">Lock Screen Blur <span id="blur-val">18px</span></label>
+              <label class="field-label" for="blur-range">Lock screen blur <span id="blur-val">18px</span></label>
               <input type="range" id="blur-range" min="6" max="32" value="18">
             </div>
           </div>
 
           <label class="checkbox-row">
             <input type="checkbox" id="show-exact-time" checked>
-            <span>Show remaining time text inside the timer</span>
+            <span>Show remaining time inside the timer</span>
           </label>
         </div>
 
         <!-- Live interactive preview -->
         <div class="preview-col">
-          <div class="preview-label">Live Preview</div>
+          <div class="preview-label"><span class="live-dot"></span>Live preview</div>
           <div class="browser-mock" id="preview-stage">
             <div class="mock-chrome">
               <span class="dot"></span><span class="dot"></span><span class="dot"></span>
@@ -135,56 +210,13 @@
       </div>
     </section>
 
-    <!-- Groups -->
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2>Site Groups</h2>
-          <p class="muted">Share one daily time pool across multiple websites (for example, 1 hour total across Instagram, X, and Reddit).</p>
-        </div>
-      </div>
-
-      <form class="inline-form" id="group-form">
-        <input type="text" id="new-group-name" placeholder="Group name (e.g. Social Media)" required>
-        <input type="text" id="new-group-domains" placeholder="Domains: instagram.com, x.com, reddit.com" required>
-        <div class="limit-wrap">
-          <input type="number" id="new-group-limit" min="1" max="1440" value="60" required>
-          <span>min/day</span>
-        </div>
-        <button type="submit" class="btn btn-primary">Create Group</button>
-      </form>
-
-      <div class="items-list" id="options-groups-list"></div>
-    </section>
-
-    <!-- Individual Sites -->
-    <section class="card">
-      <div class="card-head">
-        <div>
-          <h2>Individual Sites</h2>
-          <p class="muted">Set standalone daily limits for specific websites. If a site is also in a group, whichever limit runs out first applies.</p>
-        </div>
-      </div>
-
-      <form class="inline-form" id="site-form">
-        <input type="text" id="new-site-domain" placeholder="Website domain (e.g. youtube.com)" required>
-        <div class="limit-wrap">
-          <input type="number" id="new-site-limit" min="1" max="1440" value="45" required>
-          <span>min/day</span>
-        </div>
-        <button type="submit" class="btn btn-primary">Add Site</button>
-      </form>
-
-      <div class="items-list" id="options-sites-list"></div>
-    </section>
-
     <!-- Cross-Device Sync -->
     <section class="card">
       <div class="card-head">
         <div>
-          <h2>Cross-Device Sync (Firefox Account)</h2>
+          <h2>Cross-Device Sync</h2>
           <p class="muted">
-            Limits, groups, and daily screen time automatically sync across all browsers signed into your Firefox Account using built-in
+            Limits, groups and today’s screen time sync across every browser signed into your Firefox Account via
             <code>browser.storage.sync</code> — no external server or account needed.
           </p>
         </div>
@@ -192,9 +224,11 @@
       </div>
 
       <form class="device-name-form" id="device-name-form">
-        <label for="device-name-input">This device’s name:</label>
-        <input type="text" id="device-name-input" maxlength="32" placeholder="e.g. MacBook Pro">
-        <button type="submit" class="btn btn-secondary">Save Name</button>
+        <label class="fld-label" for="device-name-input">This device’s name</label>
+        <div class="device-name-row">
+          <input type="text" id="device-name-input" class="text-input" maxlength="32" placeholder="e.g. MacBook Pro" autocomplete="off">
+          <button type="submit" class="btn btn-secondary">Save</button>
+        </div>
       </form>
 
       <div class="devices-list" id="devices-list"></div>

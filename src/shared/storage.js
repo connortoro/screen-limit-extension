@@ -269,6 +269,17 @@
     return groups[groupId];
   }
 
+  async function setGroupLimit(groupId, limitMinutes) {
+    const mins = Math.max(1, Math.min(1440, Math.round(Number(limitMinutes) || 0)));
+    const syncData = await api.storage.sync.get('groups');
+    const groups = Object.assign({}, syncData.groups || {});
+    const group = groups[groupId];
+    if (!group) throw new Error('Group not found.');
+    groups[groupId] = Object.assign({}, group, { limitSeconds: mins * 60 });
+    await api.storage.sync.set({ groups });
+    return groups[groupId];
+  }
+
   async function removeGroup(groupId) {
     const syncData = await api.storage.sync.get('groups');
     const groups = Object.assign({}, syncData.groups || {});
@@ -369,6 +380,7 @@
     upsertGroup,
     addDomainToGroup,
     removeDomainFromGroup,
+    setGroupLimit,
     removeGroup,
     toggleGroup,
     flushLocalUsageToSync,

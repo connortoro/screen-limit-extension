@@ -42,17 +42,27 @@
     head.className = 'item-head';
 
     const name = document.createElement('div');
-    name.className = 'item-name';
+    name.className = `item-name${subtitle ? '' : ' mono'}`;
     name.textContent = title;
+    name.title = title;
 
     const right = document.createElement('div');
     right.className = 'item-right';
 
     const time = document.createElement('span');
     time.className = `item-time${status.isLocked ? ' locked' : ''}`;
-    time.textContent = status.isLocked
-      ? 'Locked'
-      : `${Core.formatDuration(status.usedSeconds, 'short')} / ${Core.formatDuration(status.limitSeconds, 'short')}`;
+    if (status.isLocked) {
+      time.textContent = 'Locked';
+    } else {
+      const usedEl = document.createElement('span');
+      usedEl.className = 'item-used';
+      usedEl.textContent = Core.formatDuration(status.usedSeconds, 'short');
+      const limitEl = document.createElement('span');
+      limitEl.className = 'item-limit';
+      limitEl.textContent = ` / ${Core.formatDuration(status.limitSeconds, 'short')}`;
+      time.append(usedEl, limitEl);
+      time.title = `${Core.formatDuration(status.remainingSeconds, 'short')} left today`;
+    }
 
     const sw = document.createElement('label');
     sw.className = 'switch small';
@@ -111,18 +121,40 @@
     if (groups.length === 0 && sites.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'empty-state';
-      empty.textContent = 'No limits set. Open Settings to add sites or groups.';
+      const title = document.createElement('strong');
+      title.textContent = 'No limits yet';
+      const hint = document.createElement('span');
+      hint.textContent = 'Add sites or groups in Settings.';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-primary';
+      btn.textContent = 'Open Settings';
+      btn.addEventListener('click', () => {
+        api.runtime.openOptionsPage();
+        window.close();
+      });
+      empty.append(title, hint, btn);
       els.limitsList.appendChild(empty);
       return;
     }
 
-    if (groups.length > 0) {
+    const makeSection = (label, count) => {
       const sec = document.createElement('section');
       sec.className = 'section';
       const lbl = document.createElement('div');
       lbl.className = 'section-label';
-      lbl.textContent = 'Groups';
+      const txt = document.createElement('span');
+      txt.textContent = label;
+      const cnt = document.createElement('span');
+      cnt.className = 'section-count';
+      cnt.textContent = String(count);
+      lbl.append(txt, cnt);
       sec.appendChild(lbl);
+      return sec;
+    };
+
+    if (groups.length > 0) {
+      const sec = makeSection('Groups', groups.length);
 
       for (const group of groups) {
         const used = Core.computeGroupUsage(group, state.usageTotals);
@@ -147,12 +179,7 @@
     }
 
     if (sites.length > 0) {
-      const sec = document.createElement('section');
-      sec.className = 'section';
-      const lbl = document.createElement('div');
-      lbl.className = 'section-label';
-      lbl.textContent = 'Sites';
-      sec.appendChild(lbl);
+      const sec = makeSection('Sites', sites.length);
 
       for (const [domain, rule] of sites) {
         const used = state.usageTotals[domain] || 0;

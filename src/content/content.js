@@ -36,9 +36,11 @@
       inset: 0;
       z-index: 2147483647;
       pointer-events: none;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: #ededed;
+      line-height: normal;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     * {
@@ -68,7 +70,7 @@
     /* ---------- Functional accent tokens (restrained, no neon) ---------- */
     .sl-normal   { --sl-stroke: #ededed; --sl-dot: #ededed; }
     .sl-warning  { --sl-stroke: #f5a623; --sl-dot: #f5a623; }
-    .sl-critical { --sl-stroke: #ff4444; --sl-dot: #ff4444; }
+    .sl-critical { --sl-stroke: #ff4d4d; --sl-dot: #ff4d4d; }
 
     /* ---------- Style 1: Minimal Radial Wheel ---------- */
     .sl-wheel {
@@ -78,7 +80,7 @@
       background: rgba(10, 10, 10, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       display: flex;
       align-items: center;
@@ -148,7 +150,7 @@
     }
 
     .sl-wheel-label {
-      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      font-family: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
       font-size: 14px;
       font-weight: 600;
       letter-spacing: -0.04em;
@@ -165,7 +167,7 @@
       font-weight: 500;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #666666;
+      color: #6e6e6e;
       margin-top: 3px;
     }
 
@@ -182,7 +184,7 @@
       background: rgba(10, 10, 10, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
       cursor: grab;
       min-width: 146px;
@@ -223,7 +225,7 @@
     }
 
     .sl-hud-time {
-      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      font-family: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
       font-size: 17px;
       font-weight: 600;
       letter-spacing: -0.04em;
@@ -233,14 +235,15 @@
     }
 
     .sl-hud.sl-size-compact .sl-hud-time { font-size: 14px; }
+    .sl-hud.sl-size-compact .sl-hud-label { font-size: 10.5px; max-width: 110px; }
     .sl-hud.sl-size-large   .sl-hud-time { font-size: 21px; }
 
     .sl-hud-label {
       font-size: 11px;
       font-weight: 500;
-      color: #777777;
-      margin-top: 2px;
-      max-width: 124px;
+      color: #8f8f8f;
+      margin-top: 3px;
+      max-width: 132px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -256,16 +259,26 @@
       background: rgba(10, 10, 10, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
       cursor: grab;
       font-size: 12.5px;
     }
 
+    .sl-pill.sl-size-compact {
+      padding: 5px 10px 5px 7px;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+
+    .sl-pill.sl-size-compact .sl-pill-svg { width: 16px; height: 16px; }
+
     .sl-pill.sl-size-large {
       padding: 8px 15px 8px 10px;
       font-size: 14px;
     }
+
+    .sl-pill.sl-size-large .sl-pill-svg { width: 22px; height: 22px; }
 
     .sl-pill:hover {
       border-color: rgba(255, 255, 255, 0.22);
@@ -279,7 +292,7 @@
     }
 
     .sl-pill-time {
-      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      font-family: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       color: #ededed;
@@ -288,11 +301,13 @@
 
     .sl-pill-sep {
       color: #444444;
+      margin: 0 -1px;
     }
 
     .sl-pill-domain {
-      color: #777777;
-      font-size: 11.5px;
+      color: #8f8f8f;
+      font-size: 0.92em;
+      font-weight: 500;
       max-width: 120px;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -331,8 +346,8 @@
       border-radius: 6px;
       background: rgba(10, 10, 10, 0.92);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
       font-size: 12px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
@@ -378,11 +393,11 @@
 
     .sl-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 404px;
       background: #0a0a0a;
-      border: 1px solid #222222;
-      border-radius: 12px;
-      padding: 28px 26px 24px;
+      border: 1px solid #262626;
+      border-radius: 14px;
+      padding: 28px 28px 24px;
       text-align: left;
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
       color: #ededed;
@@ -419,7 +434,9 @@
 
     .sl-lock-title {
       margin: 0;
-      font-size: 18px;
+      font-family: inherit;
+      line-height: 1.2;
+      font-size: 19px;
       font-weight: 600;
       letter-spacing: -0.03em;
       color: #ededed;
@@ -440,13 +457,13 @@
     .sl-stats {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 12px 0;
-      margin-bottom: 20px;
+      gap: 8px;
+      padding: 14px 0;
+      margin-bottom: 22px;
       border-top: 1px solid #1f1f1f;
       border-bottom: 1px solid #1f1f1f;
-      font-size: 12.5px;
-      color: #888888;
+      font-size: 13px;
+      color: #8f8f8f;
     }
 
     .sl-stat-row {
@@ -456,7 +473,7 @@
     }
 
     .sl-stat-val {
-      font-family: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+      font-family: "Geist Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
       color: #ededed;
       font-variant-numeric: tabular-nums;
     }
@@ -468,8 +485,9 @@
 
     .sl-btn {
       appearance: none;
-      border-radius: 7px;
-      padding: 9px 14px;
+      height: 40px;
+      border-radius: 8px;
+      padding: 0 14px;
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
@@ -498,6 +516,12 @@
     .sl-btn-secondary:hover {
       background: #141414;
       border-color: #3d3d3d;
+    }
+
+    .sl-btn:focus-visible,
+    .sl-bar-chip:focus-visible {
+      outline: 2px solid #ededed;
+      outline-offset: 2px;
     }
   `;
 
@@ -654,13 +678,68 @@
     }
   }
 
-  function renderLockScreen(container, payload) {
+  function updateLockScreenInPlace(lockEl, payload) {
     const { status, settings, devicesContributing, secondsUntilReset } = payload;
     lockPageInteraction();
+    lockEl.style.setProperty('--sl-blur', `${Number(settings.blurStrength) || 18}px`);
 
+    const sub = lockEl.querySelector('.sl-lock-sub');
+    if (sub) {
+      sub.textContent = '';
+      const targetStrong = document.createElement('strong');
+      if (status.isGroup && status.groupName) {
+        targetStrong.textContent = status.groupName;
+        sub.append('Daily limit reached for ', targetStrong, ` (${status.domain}).`);
+      } else {
+        targetStrong.textContent = status.domain;
+        sub.append('Daily limit reached on ', targetStrong, '.');
+      }
+    }
+
+    const stats = lockEl.querySelector('.sl-stats');
+    if (stats) {
+      stats.textContent = '';
+      const makeRow = (k, v) => {
+        const row = document.createElement('div');
+        row.className = 'sl-stat-row';
+        const label = document.createElement('span');
+        label.textContent = k;
+        const val = document.createElement('span');
+        val.className = 'sl-stat-val';
+        val.textContent = v;
+        row.append(label, val);
+        return row;
+      };
+
+      stats.appendChild(
+        makeRow(
+          'Used today',
+          `${Core.formatDuration(status.usedSeconds, 'short')} / ${Core.formatDuration(status.limitSeconds, 'short')}`
+        )
+      );
+
+      const resetLabel = Core.formatResetHour(settings.resetHour);
+      const secsLeft = secondsUntilReset != null
+        ? secondsUntilReset
+        : Core.getSecondsUntilReset(new Date(), settings.resetHour);
+      stats.appendChild(makeRow('Resets', `${resetLabel} (${Core.formatDuration(secsLeft, 'short')})`));
+
+      if (Array.isArray(devicesContributing) && devicesContributing.length > 1) {
+        stats.appendChild(makeRow('Synced', `${devicesContributing.length} devices`));
+      }
+    }
+  }
+
+  function renderLockScreen(container, payload) {
+    const existingLock = container.querySelector('.sl-lock');
+    if (existingLock) {
+      updateLockScreenInPlace(existingLock, payload);
+      return;
+    }
+
+    container.textContent = '';
     const lock = document.createElement('div');
     lock.className = 'sl-lock';
-    lock.style.setProperty('--sl-blur', `${Number(settings.blurStrength) || 18}px`);
 
     const card = document.createElement('div');
     card.className = 'sl-card';
@@ -684,70 +763,27 @@
 
     const sub = document.createElement('p');
     sub.className = 'sl-lock-sub';
-    const targetStrong = document.createElement('strong');
-    if (status.isGroup && status.groupName) {
-      targetStrong.textContent = status.groupName;
-      sub.append('Daily limit reached for ', targetStrong, ` (${status.domain}).`);
-    } else {
-      targetStrong.textContent = status.domain;
-      sub.append('Daily limit reached on ', targetStrong, '.');
-    }
 
     const stats = document.createElement('div');
     stats.className = 'sl-stats';
 
-    const makeRow = (k, v) => {
-      const row = document.createElement('div');
-      row.className = 'sl-stat-row';
-      const label = document.createElement('span');
-      label.textContent = k;
-      const val = document.createElement('span');
-      val.className = 'sl-stat-val';
-      val.textContent = v;
-      row.append(label, val);
-      return row;
-    };
-
-    stats.appendChild(
-      makeRow(
-        'Used today',
-        `${Core.formatDuration(status.usedSeconds, 'short')} / ${Core.formatDuration(status.limitSeconds, 'short')}`
-      )
-    );
-
-    const resetLabel = Core.formatResetHour(settings.resetHour);
-    const secsLeft = secondsUntilReset != null
-      ? secondsUntilReset
-      : Core.getSecondsUntilReset(new Date(), settings.resetHour);
-    stats.appendChild(makeRow('Resets', `${resetLabel} (${Core.formatDuration(secsLeft, 'short')})`));
-
-    if (Array.isArray(devicesContributing) && devicesContributing.length > 1) {
-      stats.appendChild(makeRow('Synced', `${devicesContributing.length} devices`));
-    }
-
     const actions = document.createElement('div');
     actions.className = 'sl-actions';
 
-    const settingsBtn = document.createElement('button');
-    settingsBtn.type = 'button';
-    settingsBtn.className = 'sl-btn sl-btn-primary';
-    settingsBtn.textContent = 'Settings';
-    settingsBtn.addEventListener('click', () => {
-      api.runtime.sendMessage({ type: 'OPEN_OPTIONS' }).catch(() => {});
-    });
-
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.className = 'sl-btn sl-btn-secondary';
+    closeBtn.className = 'sl-btn sl-btn-primary';
     closeBtn.textContent = 'Close tab';
     closeBtn.addEventListener('click', () => {
       api.runtime.sendMessage({ type: 'CLOSE_THIS_TAB' }).catch(() => {});
     });
 
-    actions.append(settingsBtn, closeBtn);
+    actions.append(closeBtn);
     card.append(head, sub, stats, actions);
     lock.appendChild(card);
     container.appendChild(lock);
+
+    updateLockScreenInPlace(lock, payload);
   }
 
   function renderTimerWidget(container, payload) {
@@ -970,11 +1006,10 @@
     const container = rootShadow.getElementById('sl-container');
     if (!container) return;
 
-    container.textContent = '';
-
     if (currentPayload.status.isLocked) {
       renderLockScreen(container, currentPayload);
     } else {
+      container.textContent = '';
       renderTimerWidget(container, currentPayload);
     }
   }
